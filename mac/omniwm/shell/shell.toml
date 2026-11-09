@@ -1,0 +1,15 @@
+[profiles]
+
+[profiles.default]
+center = []
+leading = ["omniwm", "workspaces", "scratchpads"]
+theme = "tokyo-night"
+trailing = []
+
+[profiles.default.workspaceBar]
+backgroundOpacity = 0.1
+fullWidth = false
+height = 24.0
+reserveLayoutSpace = false
+showItemBackgrounds = true
+systemStatsButton = false
