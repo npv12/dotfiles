@@ -7,3 +7,6 @@ venv
 ncmpcpp/lyrics
 secrets.zsh
 .mailmap
+mac/omniwm/shell/default/
+mac/omniwm/shell/.luaurc
+mac/omniwm/shell/omniwm.d.luau
