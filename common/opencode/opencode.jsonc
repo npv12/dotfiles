@@ -2,6 +2,7 @@
   "plugins": [
     "@npv12/opencode-memory-md",
     "@npv12/opencode-quota",
+    "git+ssh://git@github.com/rekram1-node%2Fsign-in-with-google.git#main",
   ],
   "default_agent": "build",
   "agents": {

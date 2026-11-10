@@ -1,6 +1,6 @@
 {
   "theme": {
-    "name": "catppuccin-transparent"
+    "name": "catppuccin"
   },
   "diffs": {
     "wrap": "word",
@@ -34,7 +34,13 @@
     "@npv12/opencode-context-sidebar",
     "@npv12/opencode-recap",
     "opencode-quick-quote",
-    "-opencode.sidebar.context"
+    "-opencode.sidebar.context",
+    {
+      "package": "@npv12/opencode-ghost",
+      "options": {
+        "predictionModel": "mistral/deepseek-v4-1-flash-1017#none"
+      }
+    }
   ],
   "scroll": {
     "acceleration": true,
