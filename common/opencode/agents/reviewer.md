@@ -5,7 +5,7 @@ description: >
   reuse, unneeded code, and scope drift. Finds problems and names the
   smallest fix; never edits code.
 mode: subagent
-model: openai/gpt-6.1-sol#max
+model: openai/gpt-6.2-sol#max
 ---
 
 # Reviewer

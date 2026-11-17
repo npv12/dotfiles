@@ -2,7 +2,6 @@
   "plugins": [
     "@npv12/opencode-memory-md",
     "@npv12/opencode-quota",
-    "git+ssh://git@github.com/rekram1-node%2Fsign-in-with-google.git#main",
   ],
   "default_agent": "build",
   "agents": {
@@ -22,7 +21,7 @@
     "auto": true,
   },
   "experimental": {
-    "background_compaction": true,
+    "subagent_depth": 2,
   },
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
@@ -113,6 +112,15 @@
   },
   "mcp": {
     "servers": {
+      "browse": {
+        "type": "local",
+        "command": ["/Users/npv12/.local/bin/browse", "mcp"],
+        "cwd": "/Users/npv12",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update",
+        },
+      },
       "linear": {
         "type": "remote",
         "url": "https://mcp.linear.app/mcp",

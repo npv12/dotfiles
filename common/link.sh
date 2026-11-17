@@ -26,6 +26,8 @@ declare -a links=(
 	"$COMMON_DIR/tmux/tmux.conf;$HOME/.tmux.conf"
 	"$COMMON_DIR/tmux/gitmux.conf;$HOME/.gitmux.conf"
 	"$COMMON_DIR/bin/tmux-session-manager;$HOME/.local/bin/tmux-session-manager"
+	# Rex
+	"$COMMON_DIR/rex/init.lua;$CONFIG_DIR/rex/init.lua"
 	# Zed
 	"$COMMON_DIR/zed/keymap.json;$CONFIG_DIR/zed/keymap.json"
 	"$COMMON_DIR/zed/settings.json;$CONFIG_DIR/zed/settings.json"

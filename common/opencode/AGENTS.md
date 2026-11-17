@@ -41,7 +41,7 @@
 
 - Code first. Then at most three lines: what was skipped, when to add it.
 - Write artifacts (plans, reports, scripts, lists) to files. Reply with path + one-line description.
-- Format local file references as Markdown links: `[file name](/full/path/to/file)`, so only the file name is visible.
+- Always print local files as Markdown links: `[file name](/full/path/to/file)`, so only the file name is visible. When listing several, use one link per line. Percent-encode spaces in the path (`%20`).
 - Plan docs contain only what is pending, with reasoning inline.
 - Commit messages: `type:` subject, then why it changed, how, and the files touched.
 
@@ -53,6 +53,12 @@
 - Nothing beyond the ask: no extra files, deps, or abstractions. Disposable POCs get no tests until a demo exists.
 - Prefer the simplest generic solution. No major overhauls or rewrites unless explicitly asked.
 - Keep early PRs narrowly scoped; document intentional drawbacks and assign each to a later stage.
+
+## Worktrees
+
+- Durable worktrees, ones you keep working in across sessions, live under `~/.local/share/opencode/worktree/<repo-id>/<name>`.
+- Review checkouts, throwaway branches, and one-off experiments live in the temp dir (`$TMPDIR/opencode/<name>`), not in the projects folder.
+- Remove a temp worktree when its task ends, and run `git worktree prune` in the repo after any worktree dir is deleted by hand.
 
 ## Subagents
 

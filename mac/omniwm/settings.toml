@@ -60,13 +60,6 @@ minHeight = 500.0
 minWidth = 800.0
 
 [[appRules]]
-assignToWorkspace = "1"
-bundleId = "so.stencil.tern"
-id = "7876C9EF-437E-4D4F-9C27-B1B02F4AABCE"
-minHeight = 48.0
-minWidth = 90.0
-
-[[appRules]]
 bundleId = "com.microsoft.Outlook"
 id = "8ECAB78B-BCDD-4245-BC25-1609A49B1C86"
 minHeight = 650.0
@@ -89,6 +82,11 @@ titleRegex = ".*Meeting.*"
 assignToWorkspace = "9"
 bundleId = "com.microsoft.teams2"
 id = "9E260405-29C8-4A78-BEB0-BA37CAFF86E0"
+
+[[appRules]]
+assignToWorkspace = "1"
+bundleId = "com.superlogical.rex"
+id = "FF44F55B-C905-4C14-B14B-4A5475C9FB18"
 
 [[appRules]]
 bundleId = "com.apple.calculator"
