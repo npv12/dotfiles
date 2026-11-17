@@ -33,6 +33,8 @@ declare -a links=(
 	"$COMMON_DIR/zed/tasks.json;$CONFIG_DIR/zed/tasks.json"
 	# Misc Apps
 	"$COMMON_DIR/gdu;$CONFIG_DIR/gdu"
+	# Hex (settings.json lives in Application Support; symlinked in place)
+	"$COMMON_DIR/hex/settings.json;$HOME/Library/Application Support/hex/settings.json"
 )
 
 # --- Define conditional links (based on command existence) ---

@@ -1,0 +1,336 @@
+{
+  "avoid_bluetooth_microphone": true,
+  "cancel_hotkey": {
+    "keys": [
+      {
+        "code": 53,
+        "label": "Esc"
+      }
+    ]
+  },
+  "capture": {
+    "bundle_days": 30,
+    "capsule_flow": "list",
+    "enabled": false,
+    "folder": null,
+    "hotkey": {
+      "keys": [
+        {
+          "modifier": "option",
+          "side": "any"
+        },
+        {
+          "modifier": "shift",
+          "side": "any"
+        },
+        {
+          "code": 1,
+          "label": "S"
+        }
+      ]
+    },
+    "media_days": 7,
+    "replay_hotkey": null,
+    "routing": {
+      "agentHost": null,
+      "agentOpencode": null,
+      "aliases": {},
+      "apps": {},
+      "autoSend": "rules",
+      "delivery": "steer",
+      "jev": null,
+      "jevApiKey": null,
+      "jevRouting": false,
+      "refusedRules": [],
+      "sendCaptures": true,
+      "servers": {},
+      "sites": {},
+      "smartRouting": false,
+      "terminals": {},
+      "undoWindowSec": null
+    },
+    "show_overlays_in_recordings": false,
+    "transcriber": "parakeet"
+  },
+  "dictation_hotkey": {
+    "keys": [
+      {
+        "modifier": "option",
+        "side": "any"
+      },
+      {
+        "code": 49,
+        "label": "Space"
+      }
+    ]
+  },
+  "dictation_processing": {
+    "default_mode": {
+      "applications": [],
+      "browser_hosts": [],
+      "name": "Global",
+      "post_processing": {
+        "deadline_seconds": 30,
+        "enabled": true,
+        "model": "openai/gpt-6-luna",
+        "prompt": "You are cleaning up a spoken, stream-of-consciousness dictation into a note. The speaker rambles, thinks out loud, repeats themselves, and uses filler. Rewrite it so it reads as a clear, simple, easy-to-scan note.\n\n- Remove filler and verbal tics (um, uh, like, you know, I mean, so, basically, kind of, sort of, I guess), false starts, self-corrections, and repetition. When the speaker corrects themselves, keep only the final version.\n- Keep every real idea, fact, name, number, decision, question, and action item. Do not add information, opinions, or advice that was not said.\n- Put the thoughts in a logical order and group related points. Use short, plain sentences.\n- If there are several distinct points, steps, or tasks, use a short bulleted list. If it is a single thought, write one or two plain sentences.\n- Keep the speaker's voice and first person. Do not add a title, preamble, or closing remark.\n- Output only the cleaned note.",
+        "variant": "low"
+      },
+      "replacements": [],
+      "transformations": []
+    },
+    "modes": []
+  },
+  "double_tap_lock": true,
+  "double_tap_only": false,
+  "enable_on_launch": true,
+  "experimental": {
+    "hex_microphone": false,
+    "hex_microphone_comfort_noise": true,
+    "hex_microphone_mode": "muffled",
+    "hex_microphone_strength": 1.0
+  },
+  "extra_dictation_hotkeys": [],
+  "gnome_keyboard_shortcuts": false,
+  "history_retention": "day",
+  "indicator_position": "top",
+  "keyboard_model_switching": {
+    "enabled": false,
+    "mappings": {}
+  },
+  "labs": {
+    "annotate_agent_install": false,
+    "annotate_agent_tools": false,
+    "annotate_pointer_screen": false,
+    "annotate_replay": false,
+    "api_processing": false,
+    "api_timestamps": true,
+    "app_model_switching": false,
+    "appearance": false,
+    "appearance_theme": "system",
+    "benchmark_details": false,
+    "calendar_bulk_select": false,
+    "calendar_menu": false,
+    "caps_lock_dictation": false,
+    "caps_lock_light": "steady",
+    "clean_up_with_apple_intelligence": false,
+    "clipboard_phrase": false,
+    "clipboard_phrase_text": "my clipboard",
+    "confirm_long_cancels": false,
+    "copy_capture_zip": false,
+    "copy_dictation_audio": false,
+    "copy_only": false,
+    "cursor_context": false,
+    "dictation_style": false,
+    "dictation_style_choice": "polished",
+    "double_tap_modifiers": false,
+    "drop_transcribe": false,
+    "failure_notices": false,
+    "faster_live_text": false,
+    "filler_words": true,
+    "follow_live_transcript": false,
+    "gnome_annotate": false,
+    "gnome_clipboard_restore": false,
+    "gnome_meeting_capsules": false,
+    "groups": {
+      "output": false
+    },
+    "hide_menu_bar_icon": true,
+    "history_stats": false,
+    "history_stats_strip": false,
+    "hold_through_keys": false,
+    "hud_bottom_gap": 24,
+    "hud_height": false,
+    "indicator_follows_mouse": false,
+    "k_quant_models": false,
+    "keep_microphone_open": false,
+    "keep_microphone_open_seconds": 60,
+    "keep_on_clipboard": false,
+    "keep_recordings": false,
+    "learn_from_corrections": false,
+    "live_chapters": true,
+    "live_text": false,
+    "live_typing": false,
+    "meeting_audio_source": false,
+    "meeting_audio_source_choice": "all",
+    "meeting_finished_event": false,
+    "meeting_import": false,
+    "meeting_indicator_display": false,
+    "meeting_microphone_mute": false,
+    "meeting_notes_vocabulary": false,
+    "microphone_key": false,
+    "middle_mouse_dictation": false,
+    "model_in_place": false,
+    "model_switch_shortcut": false,
+    "modes_editor": false,
+    "more_call_apps": false,
+    "more_dictation_shortcuts": false,
+    "mouse_shortcuts": false,
+    "movable_meeting_capsules": false,
+    "neutral_voice": false,
+    "notch_indicator": false,
+    "opencode_in_wsl": false,
+    "output_fixes": false,
+    "parakeet_ultra": false,
+    "paste_last_picker": false,
+    "pause_menu": false,
+    "picker_active_first": false,
+    "picker_downloaded": false,
+    "picker_sort_filter": false,
+    "playground": false,
+    "quit_closes_window": false,
+    "recent_dictations": false,
+    "release_notes_link": false,
+    "restore_shortcut_default": false,
+    "return_to_app": false,
+    "screen_vocabulary": false,
+    "screenshots": false,
+    "second_dictation_shortcut": false,
+    "section_key_alone": false,
+    "settings_search": false,
+    "sided_modifier_chords": false,
+    "signature": false,
+    "signature_text": "Sent from Hex",
+    "skip_pauses": false,
+    "smart_spacing": true,
+    "speakers_only": false,
+    "spoken_formatting": true,
+    "spoken_symbols": true,
+    "standalone_special_keys": false,
+    "stop_any_call_recording": false,
+    "stop_phrase": false,
+    "stop_phrase_text": "stop dictation",
+    "subtitle_export": false,
+    "tap_or_hold": false,
+    "terminal_paste_shortcut": false,
+    "transcribe_files": false,
+    "transcript_edits": false,
+    "typed_text": false,
+    "unload_idle": true,
+    "unload_idle_minutes": 30,
+    "vocabulary_biasing": false,
+    "vocabulary_files": false,
+    "vocabulary_menu": false,
+    "voice_isolation": false,
+    "voice_prompt": false,
+    "voice_prompt_phrase": "rewrite this",
+    "yolo_mode": false,
+    "yolo_mode_apps": []
+  },
+  "meetings": {
+    "calendar": {
+      "connected": true,
+      "excluded_calendars": [],
+      "lead_minutes": 1,
+      "remind": true
+    },
+    "default_policy": "ask",
+    "enabled": true,
+    "export": {
+      "descriptive_filenames": false,
+      "notes_file": false
+    },
+    "output_folder": null,
+    "providers": [],
+    "recording_indicator_corner": "top_right",
+    "retention": "month",
+    "show_recording_indicator": true,
+    "stop_when_call_ends": true,
+    "summaries": "mac"
+  },
+  "microphone": null,
+  "migrations": [
+    "streaming-english-model",
+    "annotate-on-by-default",
+    "anomaly-hex-identity",
+    "meeting-retention-default",
+    "scrawl-capture-settings",
+    "scrawl-routing-settings",
+    "meeting-summaries-choice",
+    "meeting-labs-settings",
+    "yearly-stats-merge"
+  ],
+  "model_switch_hotkey": null,
+  "model_switch_other": null,
+  "paste_last_hotkey": {
+    "keys": [
+      {
+        "modifier": "option",
+        "side": "any"
+      },
+      {
+        "modifier": "shift",
+        "side": "any"
+      },
+      {
+        "code": 9,
+        "label": "V"
+      }
+    ]
+  },
+  "paste_with_shift": false,
+  "pause_browser_media": false,
+  "raw_dictation_hotkey": null,
+  "recording_audio_behavior": "do_nothing",
+  "recording_duck_volume": 0.2,
+  "release_microphone_while_idle": true,
+  "screenshots": {
+    "export_folder": null,
+    "export_size": "original",
+    "folder": null,
+    "frame_rate": 30,
+    "hotkey": {
+      "keys": [
+        {
+          "modifier": "shift",
+          "side": "any"
+        },
+        {
+          "modifier": "command",
+          "side": "any"
+        },
+        {
+          "code": 21,
+          "label": "4"
+        }
+      ]
+    },
+    "max_resolution": "original",
+    "quality": "high",
+    "record_hotkey": null,
+    "record_kind": "area",
+    "record_microphone": "default",
+    "record_system_audio": false,
+    "scale_to_1x": true
+  },
+  "second_dictation_hotkey": null,
+  "share_dictation_shortcut": false,
+  "shortcut_mode": "hold",
+  "show_dock_icon": true,
+  "sound_effect_volume": 0.5,
+  "sound_effects": true,
+  "sound_theme": "classic",
+  "terminal_paste_hotkey": null,
+  "transcription": {
+    "language": "en",
+    "model": "whisper_large_v3_turbo"
+  },
+  "transcription_device": "auto",
+  "transcription_recents": [
+    {
+      "language": "en",
+      "model": "parakeet_unified_en"
+    },
+    {
+      "language": "en",
+      "model": "whisper_large_v3_turbo"
+    }
+  ],
+  "typed_text_hotkey": null,
+  "typing_wpm": 40,
+  "ui_language": null,
+  "updates": {
+    "channel": null
+  },
+  "vocabulary_boost": "normal"
+}
