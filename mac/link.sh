@@ -16,7 +16,7 @@ declare -a conditional_links=(
 	"aerospace;$MAC_DIR/aerospace;$CONFIG_DIR/aerospace"
 	"aerospace;$MAC_DIR/aerospace-swipe;$CONFIG_DIR/aerospace-swipe"
 	"alacritty;$MAC_DIR/alacritty;$CONFIG_DIR/alacritty"
-	"omniwmctl;$MAC_DIR/omniwm;$CONFIG_DIR/omniwm"
+	"spaceman;$MAC_DIR/spaceman/config.toml;$HOME/Library/Application Support/Spaceman/config.toml"
 	"sketchybar;$MAC_DIR/sketchybar;$CONFIG_DIR/sketchybar"
 	"yabai;$MAC_DIR/yabai;$CONFIG_DIR/yabai"
 	"yabai;$MAC_DIR/skhd;$CONFIG_DIR/skhd"

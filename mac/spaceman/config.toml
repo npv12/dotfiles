@@ -1,0 +1,100 @@
+version = 1
+
+[labs]
+menu_bar_icon_style = true
+
+[[rules]]
+action = "route"
+bundle_id = "com.superlogical.rex"
+workspace = 1
+
+[[rules]]
+action = "route"
+bundle_id = "com.microsoft.teams2"
+workspace = 9
+
+[[rules]]
+action = "route"
+bundle_id = "company.thebrowser.dia"
+workspace = "A"
+
+[[rules]]
+action = "route"
+bundle_id = "dev.zed.Zed"
+workspace = "B"
+
+[[rules]]
+action = "float"
+bundle_id = "com.apple.calculator"
+
+[[rules]]
+action = "float"
+bundle_id = "com.apple.systempreferences"
+
+[settings]
+menu_bar_icon = "off"
+
+[settings.gaps]
+bottom = 2
+inner = 2
+left = 2
+right = 2
+top = 2
+
+[shortcuts.bindings]
+"alt+f" = "float"
+"alt+shift+0" = "move 10 --follow"
+"alt+shift+1" = "move 1 --follow"
+"alt+shift+2" = "move 2 --follow"
+"alt+shift+3" = "move 3 --follow"
+"alt+shift+4" = "move 4 --follow"
+"alt+shift+5" = "move 5 --follow"
+"alt+shift+6" = "move 6 --follow"
+"alt+shift+7" = "move 7 --follow"
+"alt+shift+8" = "move 8 --follow"
+"alt+shift+9" = "move 9 --follow"
+"alt+shift+a" = "move A --follow"
+"alt+shift+b" = "move B --follow"
+"alt+shift+c" = "move C --follow"
+"alt+shift+d" = "move D --follow"
+"alt+shift+e" = "move E --follow"
+"alt+shift+space" = "none"
+
+# Numbered workspaces stay on the built-in display, matching the old OmniWM
+# main-display arrangement. Spaceman defaults 6-10 to the secondary display,
+# so 6-9 are pinned back to main explicitly.
+[[workspaces]]
+monitor = "main"
+workspace = 6
+
+[[workspaces]]
+monitor = "main"
+workspace = 7
+
+[[workspaces]]
+monitor = "main"
+workspace = 8
+
+[[workspaces]]
+monitor = "main"
+workspace = 9
+
+[[workspaces]]
+monitor = "secondary"
+workspace = "A"
+
+[[workspaces]]
+monitor = "secondary"
+workspace = "B"
+
+[[workspaces]]
+monitor = "secondary"
+workspace = "C"
+
+[[workspaces]]
+monitor = "secondary"
+workspace = "D"
+
+[[workspaces]]
+monitor = "secondary"
+workspace = "E"
