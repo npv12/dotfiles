@@ -1,8 +1,16 @@
 {
+  "agent_servers": {
+    "opencode": {
+      "default_config_options": {
+        "model": "opencode-go/hy4-flash-free"
+      },
+      "type": "registry"
+    }
+  },
   "proxy": "",
   "markdown_preview": {
     "font_family": "Inter Variable",
-    "code_font_family": "JetBrainsMono Nerd Font Mono"
+    "code_font_family": "Helix Mono"
   },
   "disable_ai": false,
   "command_aliases": {
@@ -37,7 +45,7 @@
   },
   "ui_font_family": "Inter Variable",
   "buffer_font_weight": 500,
-  "buffer_font_family": "JetBrainsMono Nerd Font Mono",
+  "buffer_font_family": "Helix Mono",
   "language_models": {
     "opencode": {
       "show_go_models": false,
@@ -48,6 +56,9 @@
     "threads_sidebar": {
       "position": "right"
     },
+    "expand_edit_card": false,
+    "expand_terminal_card": false,
+    "thinking_display": "always_collapsed",
     "sandbox_permissions": {
       "network_hosts": [
         "github.com",
@@ -73,11 +84,6 @@
     },
     "favorite_models": [
       {
-        "provider": "zed.dev",
-        "model": "claude-haiku-4-5",
-        "enable_thinking": false
-      },
-      {
         "provider": "openai-subscribed",
         "model": "gpt-5.3-codex",
         "enable_thinking": true,
@@ -88,6 +94,18 @@
         "model": "claude-sonnet-5-5",
         "enable_thinking": true,
         "effort": "high"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "claude-haiku-5-5",
+        "enable_thinking": true,
+        "effort": "medium"
+      },
+      {
+        "provider": "zed.dev",
+        "model": "gpt-6-luna",
+        "enable_thinking": true,
+        "effort": "medium"
       }
     ],
     "model_parameters": []
@@ -112,7 +130,7 @@
   },
   "terminal": {
     "cursor_shape": "underline",
-    "font_family": "MesloLGS NF",
+    "font_family": "JetBrainsMono Nerd Font Mono",
     "font_size": 14,
     "line_height": "standard"
   },

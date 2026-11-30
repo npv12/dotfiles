@@ -1,6 +1,19 @@
 {
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": [
+    "@npv12/opencode-context-sidebar",
+    "@npv12/opencode-recap",
+    "opencode-quick-quote",
+    "-opencode.sidebar.context",
+    {
+      "package": "@npv12/opencode-ghost",
+      "options": {
+        "predictionModel": "openai/gpt-6-luna#none"
+      }
+    }
+  ],
   "theme": {
-    "name": "catppuccin"
+    "name": "catppuccin-mocha-green"
   },
   "diffs": {
     "wrap": "word",
@@ -10,50 +23,26 @@
     "sidebar": "auto",
     "scrollbar": false,
     "thinking": "hide",
-    "image_preview": true,
+    "markdown": "rendered",
     "grouping": "auto",
-    "verbosity": "low",
-    "permissions": "prompt"
+    "image_preview": true
   },
   "animations": true,
   "tabs": {
     "layout": "vertical",
-    "scope": "global",
     "indicators": "status"
   },
-  "attention": {
-    "enabled": true,
-    "notifications": true
-  },
-  "keybinds": {
-    "prompt.stash": "<leader>p",
-    "prompt.stash.pop": "<leader>o",
-    "prompt.stash.list": "<leader>i"
-  },
-  "plugins": [
-    "@npv12/opencode-context-sidebar",
-    "@npv12/opencode-recap",
-    "opencode-quick-quote",
-    "-opencode.sidebar.context",
-    {
-      "package": "@npv12/opencode-ghost",
-      "options": {
-        "predictionModel": "mistral/deepseek-v4-1-flash-1017#none"
-      }
-    }
-  ],
-  "scroll": {
-    "acceleration": true,
-    "speed": 3.5
-  },
   "prompt": {
-    "image_preview": true,
-    "paste": "compact"
+    "image_preview": true
+  },
+  "scroll": {
+    "acceleration": true
+  },
+  "attention": {
+    "sound": true,
+    "notifications": true
   },
   "terminal": {
     "copy": "manual"
-  },
-  "debug": {
-    "devtools": false
   }
 }

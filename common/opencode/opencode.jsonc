@@ -112,18 +112,25 @@
   },
   "mcp": {
     "servers": {
-      "browse": {
-        "type": "local",
-        "command": ["/Users/npv12/.local/bin/browse", "mcp"],
-        "cwd": "/Users/npv12",
-        "pool": true,
-        "environment": {
-          "OPENCODE_BROWSER_RUNTIME": "auto-update",
-        },
-      },
       "linear": {
         "type": "remote",
         "url": "https://mcp.linear.app/mcp",
+      },
+      "kitsune": {
+        "type": "local",
+        "command": [
+          "/Users/npv12/.local/share/mise/shims/uv",
+          "run",
+          "--directory",
+          "/Users/npv12/projects/kitsune",
+          "kitsune"
+        ],
+        // Hold writes and navigations for the user's approval, so a browser takeover is always
+        // announced and the tab it lands on is confirmed first.
+        "environment": {
+          "KITSUNE_ASK_BEFORE_ACT": "1",
+          "KITSUNE_ASK_NAVIGATION": "1"
+        }
       },
     },
   },

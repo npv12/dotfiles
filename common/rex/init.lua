@@ -29,7 +29,7 @@ rex.bind("shift+enter", "pane.send_key", { key = "shift+enter" })
 -- apply_settings, which needs Remote Control on in the app.
 local settings = {
 	["terminal.cursor.style"] = "block",
-	["terminal.typography.font"] = "MesloLGS Nerd Font Mono",
+	["terminal.typography.font"] = "Helix Mono",
 	["terminal.typography.size"] = 16,
 	["interface.appearance.style"] = "glass",
 	["interface.appearance.glass"] = true,
