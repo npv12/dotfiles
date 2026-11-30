@@ -6,7 +6,7 @@ The repo has shared config in `common/` and platform-specific setup in `linux/`,
 
 ## What's here
 
-- `common/` holds the stuff I use across machines: zsh, tmux, Neovim, git, terminal tools, and a few editor configs.
+- `common/` holds the stuff I use across machines: zsh, Neovim, git, terminal tools, and a few editor configs.
 - `linux/`, `mac/`, and `wsl/` contain install and linking scripts for each environment.
 - `scripts/setup.sh` detects the current OS and runs the right setup steps.
 - `assets/` has fonts, icons, and a few extras used by the desktop configs.

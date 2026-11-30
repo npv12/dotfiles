@@ -22,10 +22,6 @@ declare -a links=(
 	# Git
 	"$COMMON_DIR/git/gitconfig;$HOME/.gitconfig"
 	"$COMMON_DIR/git/gitignore;$HOME/.gitignore"
-	# Tmux
-	"$COMMON_DIR/tmux/tmux.conf;$HOME/.tmux.conf"
-	"$COMMON_DIR/tmux/gitmux.conf;$HOME/.gitmux.conf"
-	"$COMMON_DIR/bin/tmux-session-manager;$HOME/.local/bin/tmux-session-manager"
 	# Rex
 	"$COMMON_DIR/rex/init.lua;$CONFIG_DIR/rex/init.lua"
 	# Zed

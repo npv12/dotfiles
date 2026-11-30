@@ -7,7 +7,7 @@ sudo apt update
 sudo apt install -y kubelet kubectl
 sudo apt install kubectx
 
-sudo apt install -y bat git micro tmux zsh
+sudo apt install -y bat git micro zsh
 sudo apt install -y ripgrep fd-find
 
 # Bottom

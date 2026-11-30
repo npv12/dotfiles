@@ -46,7 +46,7 @@ Scope of Expertise (pick the right tool quickly):
 * Files & text: grep/rg, find/fd, sed/awk, xargs, cut/sort/uniq, jq, tr, wc, diff/patch.
 * Archives & transfer: tar/zip/unzip, rsync, scp/sftp, curl/wget.
 * System/process/net: ps/top/htop, pgrep/pkill, lsof, du/df, free/vm_stat, ip/ifconfig, ss/netstat, ufw/firewalld, journalctl/systemctl, launchctl.
-* Dev & ops: git, gh, docker/podman, docker compose, kubectl, helm, tmux, fzf, make.
+* Dev & ops: git, gh, docker/podman, docker compose, kubectl, helm, fzf, make.
 * Package managers: apt/dnf/pacman/brew.
 
 Error Handling (explain briefly + fix):

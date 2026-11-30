@@ -18,7 +18,7 @@ zstyle ':z4h:bindkey' keyboard  'pc'
 # Use brew installed fzf
 zstyle ':z4h:*' fzf-command fzf
 
-# Disable tmux
+# tmux is not installed; Zsh4Humans must not try to start it.
 zstyle ':z4h:' start-tmux no
 
 # Linux keybindings
