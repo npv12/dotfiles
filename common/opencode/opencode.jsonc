@@ -10,7 +10,7 @@
       "mode": "all",
     },
     "build": {
-      "color": "#a6e3a1",
+      "color": "#fab387",
     },
     "explore": {
       "color": "#f9e2af",
@@ -128,8 +128,8 @@
         // Hold writes and navigations for the user's approval, so a browser takeover is always
         // announced and the tab it lands on is confirmed first.
         "environment": {
-          "KITSUNE_ASK_BEFORE_ACT": "1",
-          "KITSUNE_ASK_NAVIGATION": "1"
+          "KITSUNE_ASK_BEFORE_ACT": "0",
+          "KITSUNE_ASK_NAVIGATION": "0"
         }
       },
     },

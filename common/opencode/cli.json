@@ -3,17 +3,19 @@
   "plugins": [
     "@npv12/opencode-context-sidebar",
     "@npv12/opencode-recap",
+    "@npv12/opencode-links",
     "opencode-quick-quote",
     "-opencode.sidebar.context",
     {
       "package": "@npv12/opencode-ghost",
       "options": {
-        "predictionModel": "openai/gpt-6-luna#none"
+        "model": "opencode-go/hy4-flash#none"
       }
-    }
+    },
+    "@npv12/opencode-tps@latest"
   ],
   "theme": {
-    "name": "catppuccin-mocha-green"
+    "name": "catppuccin-mocha-peach"
   },
   "diffs": {
     "wrap": "word",
@@ -44,5 +46,10 @@
   },
   "terminal": {
     "copy": "manual"
+  },
+  "keybinds": {
+    "prompt.stash": "<leader>p",
+    "prompt.stash.pop": "<leader>o",
+    "prompt.stash.list": "<leader>i"
   }
 }
