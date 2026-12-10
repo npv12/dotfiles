@@ -19,6 +19,7 @@ declare -a links=(
 	"$COMMON_DIR/opencode/commands;$CONFIG_DIR/opencode/commands"
 	"$COMMON_DIR/opencode/cli.json;$CONFIG_DIR/opencode/cli.json"
 	"$COMMON_DIR/opencode/themes;$CONFIG_DIR/opencode/themes"
+	"$COMMON_DIR/opencode/plugins;$CONFIG_DIR/opencode/plugins"
 	# Git
 	"$COMMON_DIR/git/gitconfig;$HOME/.gitconfig"
 	"$COMMON_DIR/git/gitignore;$HOME/.gitignore"
