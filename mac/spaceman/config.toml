@@ -1,7 +1,9 @@
 version = 1
 
 [labs]
+float_follows_display = true
 menu_bar_icon_style = true
+swipe_switch = true
 
 [[rules]]
 action = "route"
@@ -30,6 +32,19 @@ bundle_id = "com.apple.calculator"
 [[rules]]
 action = "float"
 bundle_id = "com.apple.systempreferences"
+
+[[rules]]
+action = "route"
+bundle_id = "app.zen-browser.zen"
+workspace = "A"
+
+[[rules]]
+action = "float"
+bundle_id = "com.oplus.devicespace"
+
+[[rules]]
+action = "float"
+bundle_id = "com.nordvpn.macos"
 
 [settings]
 menu_bar_icon = "off"
