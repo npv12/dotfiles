@@ -71,6 +71,11 @@ if command -v alacritty &>/dev/null; then
 	xattr -rd com.apple.quarantine /Applications/Alacritty.app
 fi
 
+if command -v orb &>/dev/null; then
+	echo "Applying OrbStack settings"
+	bash "$MAC_DIR/orbstack/config.sh"
+fi
+
 # Add SSH keys
 echo "Adding SSH keys to ssh-agent..."
 find ~/.ssh -type f \( -name "id_*" ! -name "*.pub" ! -name "config" ! -name "known_hosts" \) | while read -r key; do
