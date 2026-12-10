@@ -1,8 +1,23 @@
 {
+  "ssh_connections": [
+    {
+      "host": "sbx_cloud",
+      "username": "sbx_001m618ekar9bmcsfq9p2nscb50",
+      "nickname": "Docker Sandbox",
+      "upload_binary_over_ssh": true,
+      "projects": [
+        {
+          "paths": [
+            "/home/agent/SimbianOS"
+          ]
+        }
+      ]
+    }
+  ],
   "agent_servers": {
     "opencode": {
       "default_config_options": {
-        "model": "opencode-go/hy4-flash-free"
+        "model": "claude-agent/opus"
       },
       "type": "registry"
     }
@@ -48,11 +63,16 @@
   "buffer_font_family": "Helix Mono",
   "language_models": {
     "opencode": {
-      "show_go_models": false,
-      "show_zen_models": true
+      "show_go_models": true,
+      "show_zen_models": false
     }
   },
   "agent": {
+    "commit_message_model": {
+      "provider": "opencode",
+      "model": "go/hy4-flash",
+      "enable_thinking": false
+    },
     "threads_sidebar": {
       "position": "right"
     },
@@ -106,6 +126,12 @@
         "model": "gpt-6-luna",
         "enable_thinking": true,
         "effort": "medium"
+      },
+      {
+        "provider": "opencode",
+        "model": "go/hy4-flash",
+        "enable_thinking": true,
+        "effort": "high"
       }
     ],
     "model_parameters": []
