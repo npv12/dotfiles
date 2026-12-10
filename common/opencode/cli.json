@@ -4,7 +4,7 @@
     "@npv12/opencode-context-sidebar",
     "@npv12/opencode-recap",
     "@npv12/opencode-links",
-    "opencode-quick-quote",
+    "@npv12/opencode-quick-quote",
     "-opencode.sidebar.context",
     {
       "package": "@npv12/opencode-ghost",

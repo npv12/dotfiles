@@ -118,13 +118,7 @@
       },
       "kitsune": {
         "type": "local",
-        "command": [
-          "/Users/npv12/.local/share/mise/shims/uv",
-          "run",
-          "--directory",
-          "/Users/npv12/projects/kitsune",
-          "kitsune"
-        ],
+        "command": ["{env:HOME}/projects/kitsune/.venv/bin/kitsune"],
         // Hold writes and navigations for the user's approval, so a browser takeover is always
         // announced and the tab it lands on is confirmed first.
         "environment": {
