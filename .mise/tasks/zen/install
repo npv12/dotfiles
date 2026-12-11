@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Install the patched Sine and Nebula macOS packages from the fork release"
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../../.." && pwd)
+exec bash "$root/scripts/zen-fork.sh" install "$@"
