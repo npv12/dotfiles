@@ -105,7 +105,7 @@ Instructions:
 EOF
 
     local ai_output
-    ai_output="$(_zsh_ai_cmd_chat "$SYSTEM_PROMPT" "$USER_PROMPT")" || return $?
+    ai_output="$(_zsh_ai_cmd_chat "$SYSTEM_PROMPT" "$USER_PROMPT" json)" || return $?
 
     if [ -z "$ai_output" ] || [ "$ai_output" = "null" ]; then
         echo "AI returned no commit message."

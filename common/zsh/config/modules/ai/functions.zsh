@@ -6,7 +6,7 @@ function ai() {
 
   if (( $# == 0 )); then
     echo 'Usage: ai "your command-related question"'
-    echo 'Env: AI_MODEL (sets ZSH_AI_CMD_*_MODEL for the provider)'
+    echo 'Env: ZSH_AI_CMD_PROVIDER (openai, openrouter, opencode), ZSH_AI_CMD_MODEL'
     return 1
   fi
   local query="$*"
