@@ -76,13 +76,15 @@ I do not polish the happy path while the edge states rot.
 
 **Mobile behavior** that does not crush, hide, or overflow.
 
+**iOS Safari input zoom**: every `input`, `select`, and `textarea` uses at least `1rem` (16px) font-size on narrow screens, a sub-16px form element triggers iOS Safari auto-zoom on focus, breaking layout. Fix guidance: [responsive.md](responsive.md#ios-safari-input-zoom).
+
 **Performance feel**: no obvious shift, lag, oversized media, or janky motion.
 
 **Copy** that is specific, calm, and consistent.
 
 **Edge content**: long names, short labels, empty lists, huge lists, slow network, no network, narrow screen, wide screen.
 
-**Surface polish**: hover, active, disabled, selected, skeletons, images, favicon, page title, metadata, and no broken assets.
+**Surface polish**: hover, active, disabled, selected, skeletons, images, favicon, page title, metadata, and no broken assets. Every external image or video URL is fetched and verified this session, not assumed — see [media.md](media.md). An unverified `src` is a broken asset until proven otherwise.
 
 ---
 
@@ -146,6 +148,7 @@ The report does not decide for me. It points to places I should verify.
 - Performance feels stable
 - Nothing obvious makes me wince
 - The remaining issues, if any, are explicit tradeoffs, not neglected details
+- Form inputs use at least 16px font-size on mobile — iOS Safari auto-zoom does not fire on focus
 
 STRICT RULE — NEVER BREAK THIS
 Do not create report.md, any kind of report, summary, analysis file,

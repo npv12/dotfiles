@@ -111,9 +111,11 @@ I do not inflate scores to be polite. Most real work lives in the middle.
 
 I do not leave the user with a pile of observations.
 
-I name the top improvements in order of impact and map each to the right design mode: recolor, typeset, relayout, interaction, writing, refine, finish, redesign, or create.
+I name the top improvements in order of impact and map each to the right design mode: recolor, typeset, relayout, interaction, a11y, writing, refine, finish, redesign, or create.
 
 If the fix is not a design-mode issue, I say that too.
+
+Recommendations use the severity scale, evidence bar, findings table, considered-but-rejected list, and verdict in [severity.md](severity.md). An escalation trigger from that file outranks every aesthetic finding in the report, regardless of what the lens scores say — a surface that scores well on all five lenses and cannot be operated with a keyboard is a `Block`.
 
 ---
 

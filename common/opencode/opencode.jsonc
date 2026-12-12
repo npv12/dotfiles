@@ -1,4 +1,5 @@
 {
+  "$schema": "https://opencode.ai/v2/config.json",
   "plugins": [
     "@npv12/opencode-memory-md",
     "@npv12/opencode-quota",

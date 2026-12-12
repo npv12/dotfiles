@@ -94,6 +94,33 @@ Flat systems use borders and maybe a whisper of shadow. Layered systems use shad
 
 I choose the elevation strategy per project and stay with it.
 
+When a border on a button, card, or container exists **only to create depth**, a layered transparent shadow does the job better: it adapts to any background, where a solid border color only works on the background it was picked for. Three layers — a 1px ring, a subtle lift, and ambient depth:
+
+```css
+:root {
+  --shadow-border:
+    0 0 0 1px oklch(0 0 0 / 0.06),
+    0 1px 2px -1px oklch(0 0 0 / 0.06),
+    0 2px 4px 0 oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0 0 0 1px oklch(0 0 0 / 0.08),
+    0 1px 2px -1px oklch(0 0 0 / 0.08),
+    0 2px 4px 0 oklch(0 0 0 / 0.06);
+}
+```
+
+In dark mode this collapses to a single white ring — `0 0 0 1px oklch(1 0 0 / 0.08)`, hover `0.13` — because layered depth shadows are not visible on dark backgrounds.
+
+This never applies to borders whose job is separation: dividers, table cell boundaries, hairlines in dense UI, and input outlines stay borders.
+
+---
+
+## Image Outlines
+
+Images get a `1px` low-opacity outline so they sit in the same depth system as everything else. `outline` rather than `border` because it never affects layout, and `outline-offset: -1px` draws the ring just inside the image edge so it hugs the corner radius instead of floating outside it.
+
+The color is non-negotiable: **pure black in light mode** (`oklch(0 0 0 / 0.1)`), **pure white in dark mode** (`oklch(1 0 0 / 0.1)`). Never a near-black or tinted neutral from the palette — slate, zinc, `#111827`, `#f5f5f7` — and never the accent. A tinted outline picks up the surface color beneath it and reads as dirt on the image edge.
+
 ---
 
 ## Performance

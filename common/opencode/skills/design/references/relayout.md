@@ -104,7 +104,7 @@ If everything is equally important, the layout has no opinion.
 
 ## Image And Text
 
-Images carry different jobs.
+Images carry different jobs. Repositioning an image is only worth doing once it's a real, verified image — see [media.md](media.md) before wiring a new `src` into a relayout.
 
 A hero image can be the message. A feature image can explain a claim. A background image can set atmosphere. An inline image can support reading. A decorative image can be removed.
 
@@ -191,7 +191,17 @@ Diagonal balance can create energy. Random imbalance just feels off.
 - Desktop and mobile tell the same story
 - The composition still reads as a thumbnail
 
+## Design System Update
+
+After all layout changes are complete, update the design-system artifacts following [references/system.md](system.md).
+
+- If `.design/design-system.md` exists — update the spacing scale and component tokens sections with the new layout decisions (grid, density, rhythm). Leave color, typography, and other sections untouched.
+- If it does not exist — create both `.design/design-system.md` (full token spec) and `.design/design-system.html` (visual preview using `references/design-html.md` as template).
+
+Do this in the same turn. Never ask the user to run a separate command. Every spacing or component token written must be backed by a real CSS custom property or Tailwind theme entry that components reference — not a value repeated by coincidence. See `references/system.md` for the strict rule.
+
 STRICT RULE — NEVER BREAK THIS
 Do not create report.md, any kind of report, summary, analysis file,
 or extra documentation. This applies every time this file is used.
 Generate no reports unless explicitly asked.
+Exception: `.design/design-system.md` and `.design/design-system.html` are required design-system artifacts, not reports or extra documentation. The "Design System Update" section above applies to those two files and supersedes this rule for them only.

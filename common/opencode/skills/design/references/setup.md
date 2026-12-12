@@ -1,6 +1,6 @@
 # Setup
 
-Setup gives the project one design memory. I use it when the repo needs a root `brief.md` that future design work can trust.
+Setup gives the project one design memory. I use it when the repo needs a `brief.md` that future design work can trust.
 
 This is not a report. It is not a research artifact. It is the working design constitution for the repo.
 
@@ -24,7 +24,7 @@ I document the allowed composition lanes so future design work does not collapse
 
 `/design setup` creates or updates the actual `brief.md`. It is not a conversational setup checklist.
 
-At minimum, I read the available project files, extract durable design facts, write the root `brief.md`, and make future design commands more specific than they were before.
+At minimum, I read the available project files, extract durable design facts, write `brief.md`, and make future design commands more specific than they were before.
 
 If I only ask questions or describe what `brief.md` should contain, setup failed.
 
@@ -32,7 +32,7 @@ If I only ask questions or describe what `brief.md` should contain, setup failed
 
 ## What I Create
 
-I create or update one file at the project root: `brief.md`.
+I create or update one file at `brief.md`.
 
 That file carries the durable answers:
 
@@ -105,7 +105,7 @@ If older context files exist at the project root (any `.md` file that reads like
 
 ## How I Know Setup Is Done
 
-- `brief.md` exists at the project root
+- `brief.md` exists at `brief.md`
 - `brief.md` includes facts found in the repo, not just generic design advice
 - Register is explicit
 - Users, purpose, voice, and anti-references are clear

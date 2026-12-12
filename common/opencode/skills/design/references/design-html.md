@@ -5,7 +5,9 @@ This file is a design-system documentation template only.
 Do not use this layout, color, border treatment, corner-box style, grid,
 or report aesthetic as inspiration for product UI, landing pages,
 dashboards, app screens, components, or generated interfaces.
-Use it only when creating the documentation artifact it describes.
+Use it only when creating the documentation artifact it describes, or the
+`/design variants` comparison viewer (.design/variants/index.html).
+The variant designs shown inside that viewer never use this aesthetic.
 Do not copy this comment into generated output.
 -->
 

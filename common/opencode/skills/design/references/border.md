@@ -74,6 +74,10 @@ Product UI usually wants tighter corners. Brand surfaces can be softer. Data-hea
 
 I keep inner elements visually nested. Inner radius should feel smaller than outer radius. If nested corners fight, the surface looks careless.
 
+The math is concentric: **outer radius = inner radius + the padding between them.** A card with `8px` padding around a `12px`-radius child wants a `20px` radius, not another `12px`. Mismatched radii on closely nested surfaces is the single most common reason an interface feels subtly off.
+
+The rule applies while the layers are visually nested. Past roughly `24px` of padding they read as separate surfaces, and each radius is chosen on its own rather than forced through the formula. An established component token beats the formula when the layers are independent or the padding is deliberately asymmetric.
+
 ---
 
 ## Focus Rings
@@ -83,6 +87,8 @@ Focus is the most important border-like treatment.
 It must be visible, offset enough to avoid clipping, shaped to match the element, and consistent across the interface. Removing focus without replacement is hostile.
 
 If a component cannot use a normal outline, I still provide a clear ring or halo that survives nearby colors.
+
+I style `:focus-visible`, not bare `:focus`, so keyboard users get the ring and mouse users usually do not. Where the design allows it, the browser's own indicator with `outline-offset: 2px` is the strongest choice, because it adapts to platform and forced-color settings without me predicting every background. A custom ring uses the project's focus token and gets checked against every color its perimeter crosses. Full mechanics, including forced-colors behavior: [accessibility.md](accessibility.md#focus-is-architecture).
 
 ---
 

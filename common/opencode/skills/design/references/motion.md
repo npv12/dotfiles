@@ -131,6 +131,41 @@ If the reduced version loses meaning, the original motion was carrying too much 
 - Full motion: Element slides in over 400ms
 - Reduced motion: Element fades in over 150ms (no translation)
 
+I write motion as **opt-in**, so the static version is the default and I am not chasing every animation with an override:
+
+```css
+.card { /* static styles */ }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform 200ms ease-out; }
+}
+```
+
+In an existing codebase where opt-in is not feasible, the global kill switch uses `0.01ms` rather than `none`, so `transitionend` and `animationend` still fire and any JS waiting on them does not hang.
+
+The preference asks for less motion, not none. What it protects against is vestibular upset, not the interface answering the user:
+
+| Cut it | Swap it | Leave it alone |
+|---|---|---|
+| Parallax | Anything that slides, scales, or zooms → a plain opacity crossfade | Spinners and progress indicators |
+| Video, GIFs, and looping decoration that start themselves | Smooth scrolling → jump straight there | State that changes instantly: hover color, the focus ring |
+| Spinning, and anything travelling a long way across the screen | Carousels that rotate on their own → hand them over paused | The short confirmation that a press registered |
+
+Independent of the preference: anything moving, blinking, or updating on its own for more than 5 seconds needs a visible pause control. Every animation stays interruptible and driven by user input.
+
+---
+
+## Enter And Exit Mechanics
+
+For an infrequent staged entrance — a page hero, a success state, an empty state — I split the container into semantic chunks (title, description, action) and stagger them by ~100ms, combining `opacity`, a small `translateY`, and `blur`. Titles can go a level finer, word by word at ~80ms. I do not stagger routine, high-frequency interactions; the attention cost repeats on every trigger.
+
+Exits are softer than enters and run shorter — roughly 150ms against a 300ms entrance. A small fixed `translateY` (about `-12px`) indicates direction without drama; the full container height is theatre. When motion adds no information, or the interaction repeats often, removing the element immediately is the correct exit.
+
+I use CSS transitions for interactive state changes, because they can be interrupted mid-flight, and reserve keyframes for staged sequences that run once. I transition exact properties (`transition-property: opacity, scale`), never `all`. `will-change` is for `transform`, `opacity`, and `filter` only, added when I actually see first-frame stutter — never `will-change: all`.
+
+**Icon swaps** animate with `opacity`, `scale`, and `blur` rather than toggling visibility: scale `0.25` → `1`, opacity `0` → `1`, blur `4px` → `0`. With a motion library, `{ type: "spring", duration: 0.3, bounce: 0 }` — bounce stays `0`. Without one, both icons stay in the DOM (one absolutely positioned) and cross-fade with `cubic-bezier(0.2, 0, 0, 1)`, which gives enter and exit with no dependency.
+
+Nothing is communicated by movement alone. Anything I animate to mark a change also has to read as changed once it stops moving — through color, a glyph, or words.
+
 ---
 
 ## Timing Reference

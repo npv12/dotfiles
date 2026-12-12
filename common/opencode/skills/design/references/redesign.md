@@ -17,6 +17,7 @@ This mode drives the full redesign. These files are reference material — consu
 - [shadow.md](shadow.md) — for correct depth decisions when setting or removing elevation
 - [motion.md](motion.md) — for correct timing and easing when defining the new motion personality
 - [button.md](button.md) — for correct control states when replacing the component language
+- [media.md](media.md) — for sourcing, clearing, and verifying any new photo or video in the new treatment
 
 ---
 
@@ -180,7 +181,17 @@ A redesign that only covers the happy screenshot is unfinished.
 - Accessibility and performance are not worse
 - The result feels authored, not trend-composed
 
+## Design System Update
+
+After the full redesign is complete, update the design-system artifacts following [references/system.md](system.md).
+
+- If `.design/design-system.md` exists — overwrite all sections with the new visual system (redesign replaces everything: palette, type, spacing, component tokens, anti-references).
+- If it does not exist — create both `.design/design-system.md` (full token spec) and `.design/design-system.html` (visual preview using `references/design-html.md` as template).
+
+Do this in the same turn. Never ask the user to run a separate command. Every token written must be backed by a real CSS custom property or Tailwind theme entry that components reference — not a value repeated by coincidence. See `references/system.md` for the strict rule.
+
 STRICT RULE — NEVER BREAK THIS
 Do not create report.md, any kind of report, summary, analysis file,
 or extra documentation. This applies every time this file is used.
 Generate no reports unless explicitly asked.
+Exception: `.design/design-system.md` and `.design/design-system.html` are required design-system artifacts, not reports or extra documentation. The "Design System Update" section above applies to those two files and supersedes this rule for them only.

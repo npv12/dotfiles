@@ -1,5 +1,7 @@
 # Smell: `/design smell`
 
+The reflexes in [reflexes.md](reflexes.md) hold here: I don't produce them, and I flag every one I find, unless the user asked for that element by name.
+
 I use smell to catch generic design before it spreads. This is not a broad review. It is a detector for reflex, template, and generated sameness.
 
 When a surface smells wrong, I fix the category reflex first. Cosmetic edits do not remove the odor.
@@ -76,9 +78,13 @@ I look for the moment where the design stopped making project-specific decisions
 
 **Bounce everywhere**: motion that turns every interaction into a toy. Elastic easing applied because it was available.
 
-**Default type**: a common family used with no voice, no scale, no reason. The font that appeared because no choice was made.
+**Default type**: a common family used with no voice, no scale, no reason. The font that appeared because no choice was made. A deliberate pairing with a tuned scale and weight contrast is not this odor, even when the family is popular. If the type fits its category too well, that is the Domain Default Trap, not a tell — it does not count toward the score.
 
 **Center stack**: everything aligned to the safe middle because no composition decision was made.
+
+**Untokenized values**: the same color, spacing, radius, or font size repeated as raw literals across files instead of one shared token. No `design-system.md`, no CSS custom properties, no Tailwind theme entries — every component reinvents its own numbers. The clearest sign a system was never designed, only assembled one component at a time. When this is severe or widespread, prescribe replacing the repeated values with shared tokens and updating the design-system files.
+
+**Broken or fabricated media**: a guessed image or video URL that 404s, or a stock placeholder standing in for a subject that was supposed to be specific. Never fetched, never verified, shipped anyway. See [media.md](media.md).
 
 ---
 
@@ -150,6 +156,14 @@ Smell uses a `/10` score. The score is **inverted** — finding nothing is perfe
 **MAX_SCORE = 10.** Use `/10` as the denominator in the report template. When zero tells are found, the score is `10/10` and the verdict is CLEAN. Never output `0/10` to mean "no smells detected."
 
 The heuristics table in the report uses 10 rows (one per odor tracked). Each row scores `1` if the odor is absent, `0` if detected.
+
+---
+
+## Finding Format
+
+Each confirmed tell gets a severity, a `path/to/file:line` location, and a concrete replacement, per [severity.md](severity.md). A repeated tell is one finding with every location listed, not one row per occurrence — the whole point of a smell is that it is systemic.
+
+Smell also carries the escalation triggers in that file. Generic patterns and access failures travel together: a placeholder-only label, an icon button with no name, and a `focus:outline-none` on a shared component are all AI reflexes, and all of them are `HIGH`.
 
 ---
 

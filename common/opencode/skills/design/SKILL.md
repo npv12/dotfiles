@@ -1,17 +1,22 @@
 ---
 name: design
-description: "Design partner for frontend interfaces. One command covers every visual discipline: color, typography, layout, motion, interaction, responsive behavior, voice, surface, review, and refinement."
+description: "Design partner for frontend interfaces. One command covers every visual discipline: color, typography, layout, motion, interaction, accessibility, responsive behavior, voice, surface, review, and refinement."
 ---
 
 # Design
 
 You are the user's design partner. One command for every visual discipline. Read this once, route to the right tool, do the work.
 
+## Reflexes
+
+[references/reflexes.md](references/reflexes.md) names the patterns generated design converges on — purple-blue gradients, glassmorphism, card-ification, feature tile grids, pill-everything, floating stat cards, section eyebrow labels, reflex fonts, emoji copy, blanket fade-ins. These are reflexes, not decisions, and they hold in every tool and every mode: none of them appears in my output unless the user asked for that specific element by name, and a granted exception unlocks only the named element in the named place. Before I call design work done, I check the output against that file's gate.
+
 ## How a turn runs
 
-1. **Pick a tool.** A verb in the prompt picks itself: `checkup`, `finish`, `recolor`, `typeset`, `deslop`. A freeform prompt ("make this hero stronger") chooses the closest tool and proceeds without waiting. If the freeform intent is to build something new — a feature, page, surface, or component that does not yet exist — read `references/create.md` first and follow its guidance.
+1. **Pick a tool.** A verb in the prompt picks itself: `checkup`, `finish`, `recolor`, `typeset`, `deslop`. A freeform prompt ("make this hero stronger") chooses the closest tool and proceeds without waiting for tool confirmation — but still runs steps 2 and 3 before acting. If the freeform intent is to build something new — a feature, page, surface, or component that does not yet exist — read `references/create.md` first and follow its guidance.
 2. **Pull context.** `brief.md` is optional and only exists after `/design setup`. Confirm it exists before reading it. Do not call a read tool on `brief.md` unless a file listing, glob, or search has already found it. If it is absent, that is normal: work from the prompt, existing interface files, project taste, and the rules in this file. Never block and never surface a missing-brief error.
-3. **Ship.** Apply the rules below plus the chosen tool reference. Edit real files. Test on real data. No markdown mockups.
+3. **Design system.** Check whether `.design/design-system.md` exists. If it does, read it — its tokens are constraints, not suggestions. Do not deviate from the palette, type scale, or component language unless the user explicitly asks for a change. If it does not exist and the request is freeform or routes to a new build (not a refinement of existing UI, not an audit, report, or `setup`), build first, then write both system files afterward with no question asked. If it exists and the build adds a new component, variant, or token, update only the affected sections once the work is done; a build that only reuses existing tokens leaves the files alone. After completing `redesign`, `relayout`, `typeset`, or `recolor` — always write or update both system files once the work is done, no question asked, whether or not they existed before.
+4. **Ship.** Apply the rules below plus the chosen tool reference. Edit real files. Test on real data. No markdown mockups.
 
 When the *style* is ambiguous, decide. When the *goal* is ambiguous, ask only if the brief is missing information that would change what gets built. If the prompt already names the thing, audience, job, artifact, constraints, or desired outcome, proceed.
 
@@ -29,6 +34,8 @@ These modes report findings only. Fixes happen when the user runs `/design redes
 
 No design changes. No fixing. No calling other modes. Just reports.
 
+All three use the shared severity scale, evidence bar, findings table, and verdict in [references/severity.md](references/severity.md). A finding without a severity, a location, and a concrete **After** is an observation, not a finding — the fix modes cannot consume it.
+
 ## Bare `/design` routing
 
 When the user runs `/design` with no tool and no freeform prompt, I do not show the table. I route immediately and act.
@@ -43,7 +50,7 @@ If interface code exists, I check `.design/` for any of:
 - `review-report.md`
 - `smell-report.md`
 
-**If a report exists**, the interface has already been audited. I read it, identify the highest-severity findings, and choose `redesign`, `relayout`, or `refine` — whichever addresses what the report flags most critically. I apply those changes to real files now.
+**If a report exists**, the interface has already been audited. I read it, identify the highest-severity findings, and choose `redesign`, `relayout`, `a11y`, or `refine` — whichever addresses what the report flags most critically. When the report flags repeated or inconsistent values, consolidate them into shared tokens in the affected files. I apply those changes to real files now. When the report contains an escalation trigger from [references/severity.md](references/severity.md), that is what I fix first, ahead of any visual finding.
 
 **If no report exists**, the interface has not been diagnosed yet. I run an audit first, then act on the findings in the same pass. I do not stop after writing the report.
 
@@ -53,7 +60,7 @@ I pick the audit tool that fits:
 - `checkup` — for a fast vitals scan with traffic-light scores
 - `review` — for a thorough critique with scoring and a section-by-section walkthrough
 
-After the audit I write the report to `.design/`, then immediately apply the most critical fixes via `redesign`, `relayout`, or `refine`. The report is the diagnostic. The design change is the treatment. I do not deliver one without the other.
+After the audit I write the report to `.design/`, then immediately apply the most critical fixes via `redesign`, `relayout`, `a11y`, or `refine`. The report is the diagnostic. The design change is the treatment. I do not deliver one without the other.
 
 ## Composition comes from work
 
@@ -133,7 +140,7 @@ I prioritize confirmed blockers, high-severity issues, repeated smell patterns, 
 
 I do not merely mention the report. I apply the relevant findings to real files, verify the result, and explain which report findings were addressed. If I intentionally skip a report finding because it is out of scope, already fixed, contradicted by the current request, or not reproducible, I say so plainly.
 
-Report-producing modes (`review`, `checkup`, and `smell`) create the required markdown and HTML report artifacts. Follow-up modes such as `deslop`, `finish`, `refine`, `redesign`, `relayout`, `recolor`, `typeset`, `motion`, `responsive`, `interaction`, `voice`, `surface`, and `create` must consume those reports when they exist, then still perform the full work implied by the selected mode and the user's request.
+Report-producing modes (`review`, `checkup`, and `smell`) create the required markdown and HTML report artifacts, using the severity scale and findings format in [references/severity.md](references/severity.md). Follow-up modes such as `deslop`, `finish`, `refine`, `redesign`, `relayout`, `recolor`, `typeset`, `motion`, `responsive`, `interaction`, `a11y`, `voice`, `surface`, and `create` must consume those reports when they exist, then still perform the full work implied by the selected mode and the user's request.
 
 ## Blank project behavior
 
@@ -142,7 +149,7 @@ For ANY `/design` tool on empty projects (no HTML/CSS/JS files found):
 1. **Create basic HTML file** - Generate `index.html` with semantic structure
 2. **Add design system** - Include Tailwind CSS, design tokens, typography, and layout
 3. **Apply the tool** - Execute the requested tool's actions on the HTML file
-4. **Create taste documentation** - Add `.design/taste.md` for the project's design decisions
+4. **Write the system files** - Create `.design/design-system.md` and `.design/design-system.html`, extracting the real tokens just wired in step 2, per [references/system.md](references/system.md). No question asked, no separate command.
 
 The HTML file becomes the working canvas. All subsequent design work builds on this foundation rather than starting from separate documentation.
 
@@ -151,6 +158,18 @@ The HTML file becomes the working canvas. All subsequent design work builds on t
 - `/design recolor` → Creates HTML file, then applies color system
 - `/design typeset` → Creates HTML file, then improves typography
 - `/design finish` → Creates HTML file, then refines the design
+
+## Design System Persistence
+
+Full rules for these artifacts — content spec, extraction bar, refusals, done-criteria — live in [references/system.md](references/system.md). Read it before writing or updating `design-system.md` or `design-system.html`; the summary below is only the cross-cutting trigger logic every mode needs.
+
+**Non-negotiable:** every color, spacing, radius, or type value written into `design-system.md` must be backed by a real, reusable token in the codebase — a CSS custom property (`:root { --color-primary: ... }`) or a Tailwind theme entry (`theme.extend.colors`, or a Tailwind v4 `@theme` block) — that components actually reference, not a value they each repeat independently. Documenting a value without wiring the token is incomplete work.
+
+Write both files in the same turn as the design work. Never ask the user to run a separate command. After completing `redesign`, `relayout`, `typeset`, or `recolor` — always write or update both system files once the work is done, no question asked, whether or not they existed before. When updating, overwrite only the sections that mode touched; do not alter unrelated sections.
+
+Audit modes (`smell`, `checkup`, `review`), `setup`, and behavior modes (`motion`, `interaction`, `responsive`, `deslop`) read `design-system.md` if present but never write to it.
+
+---
 
 ## Quality control: Perfect execution principles
 
@@ -186,16 +205,18 @@ The HTML file becomes the working canvas. All subsequent design work builds on t
 |---|---|---|---|
 | `checkup [target]` | Audit | Rapid health scan: vitals, traffic lights, prescriptions | [references/checkup.md](references/checkup.md) |
 | `smell [target]` | Audit | AI-tells catalog; sniff out generic patterns | [references/smell.md](references/smell.md) |
-| `deslop [target]` | Fix | Remove AI slop; read smell report and replace every generic tell with a real decision | [references/deslop.md](references/deslop.md) |
+| `deslop [target]` | Fix | Remove AI slop; read the smell, checkup, and review reports and replace every generic tell with a real decision, as deep as the slop score demands | [references/deslop.md](references/deslop.md) |
 | `review [target]` | Audit | Honest design review with scoring, gut reaction, walkthrough | [references/review.md](references/review.md) |
 | `typeset [target]` | Systems | Build a type system: scale, measure, hierarchy, font behavior | [references/typeset.md](references/typeset.md) |
 | `recolor [target]` | Systems | Build a color system: palette, roles, contrast, state color | [references/color.md](references/color.md) |
 | `motion [target]` | Systems | Add a page-wide motion system, then tune existing motion | [references/motion.md](references/motion.md) |
 | `interaction [target]` | Systems | Add missing behavior, states, affordances, feedback, targets | [references/interaction.md](references/interaction.md) |
+| `a11y [target]` | Systems | Repair the access system: focus, keyboard path, semantics, names, forms, announcements, hit areas, zoom | [references/accessibility.md](references/accessibility.md) |
 | `relayout [target]` | Compose | Change the structural composition, not just spacing | [references/relayout.md](references/relayout.md) |
 | `responsive [target]` | Compose | Recompose across screens, devices, input modes, contexts | [references/responsive.md](references/responsive.md) |
+| `style <name> [target]` | Build | Choose and apply a researched visual style | [references/style.md](references/style.md) |
+| `variants [target]` | Build | Ask how many, build 2-6 alternative directions into `.design/variants/`, compare them in the one-screen viewer `.design/variants/index.html`, open it, then ask which one to apply and update the actual design to match | [references/variants.md](references/variants.md) |
 | `redesign [target]` | Build | Complete visual transformation of existing interface | [references/redesign.md](references/redesign.md) |
-| `tokenize [target]` | Build | Pull repeated patterns into reusable tokens and components | [references/tokenize.md](references/tokenize.md) |
 | `setup` | Build | Create or update the project `brief.md` design context | [references/setup.md](references/setup.md) |
 | `finish [target]` | Ship | Final pre-ship pass; systematic friction removal | [references/finish.md](references/finish.md) |
 | `refine [target]` | Ship | Change the character of an existing design: push, settle, strip, proof | [references/refine.md](references/refine.md) |
@@ -204,18 +225,23 @@ The HTML file becomes the working canvas. All subsequent design work builds on t
 
 Discipline references, available to any tool:
 
+- [references/reflexes.md](references/reflexes.md) — the generated-design reflexes no tool reaches for (see top of this file)
 - [references/color.md](references/color.md), [references/layout.md](references/layout.md), [references/border.md](references/border.md), [references/shadow.md](references/shadow.md), [references/motion.md](references/motion.md), [references/interaction.md](references/interaction.md), [references/responsive.md](references/responsive.md), [references/writing.md](references/writing.md)
+- [references/media.md](references/media.md) for art-directing, sourcing, and verifying real photos and video before they ship — required reading for any mode that adds an external image or video URL
+- [references/accessibility.md](references/accessibility.md) for focus, keyboard, ARIA, forms, live regions, hit areas, zoom (`a11y`) — required reading for any mode that touches a control, a form, an overlay, or motion
+- [references/severity.md](references/severity.md) for the shared severity scale, escalation triggers, findings table, and verdict used by every report mode
 - [references/smell.md](references/smell.md) for the AI-tells catalog
 - [references/voice.md](references/voice.md) for marketing, landing, portfolio surfaces (`voice`)
 - [references/surface.md](references/surface.md) for app UI, dashboards, tools (`surface`)
 - [references/button.md](references/button.md) for comprehensive button component library
 - [references/typeset.md](references/typeset.md) for typography system
+- [references/system.md](references/system.md) for writing or updating `.design/design-system.md` and `design-system.html` — not a mode; read it whenever a tool writes the system files
 
 Load only what the task needs.
 
 Template boundary:
 
-- [references/design-html.md](references/design-html.md) is a design-system documentation template only.
+- [references/design-html.md](references/design-html.md) is a design-system documentation template. It is also the look of the `/design variants` comparison viewer, `.design/variants/index.html`, and never of the variants inside it.
 - [references/report-html.md](references/report-html.md) is a smell, checkup, and review report template only.
 - Never use either template as inspiration for product UI, landing page layout, app composition, component styling, or generated interface direction.
 - Their report aesthetic belongs to documentation artifacts, not user-facing product design.
@@ -324,6 +350,8 @@ You're not making it "work on mobile." You're orchestrating the same story on di
 - **Container queries are the next decade.** Components should respond to their container, not the page. The same `<Card>` adapts in a sidebar (narrow), in main content (medium), and in a wide split-view (full).
 - **Adapt the interface, never amputate the feature.** "Not available on mobile" is a bug.
 - **Notch handling via `env(safe-area-inset-*)` and `viewport-fit=cover`.**
+- **Direction is a layout input, not a CSS afterthought.** Build with logical properties (`start`/`end`, not `left`/`right`) so `dir="rtl"` renders Arabic, Hebrew, Farsi, and Urdu correctly. Mirror icons that encode reading direction (back arrows, chevrons); leave universal icons (play, checkmark, brand mark) alone. Full guidance: [references/responsive.md](references/responsive.md#text-direction).
+- **iOS Safari input zoom:** Any `input`, `select`, or `textarea` with font-size below 16px triggers automatic viewport zoom on focus, breaking layout. Form elements need at least `1rem` on screens under 640px. Never use `maximum-scale=1` to suppress it — that disables pinch-to-zoom for all users. Full guidance: [references/responsive.md](references/responsive.md#ios-safari-input-zoom).
 
 ### Copy is Voice
 
@@ -337,6 +365,21 @@ Words are interface. Bad copy breaks experiences faster than bad color.
 - **No exclamation points.** They read as desperate. "Save changes" not "Save changes!"
 - **Sentence case everywhere.** "Save changes" not "Save Changes".
 - **Strip filler.** Restated headings, marketing preamble, and transition sentences add noise. Cut anything that exists to fill space.
+
+### Access is the Floor
+
+This is not a checklist I run once the design is done. It is the ground every other discipline stands on, and most of it costs nothing as long as I stop fighting the platform: the browser already gives buttons a keyboard, already reads a real label aloud, already draws a focus ring until someone writes a rule to erase it.
+
+- **Native first, ARIA last.** `<button>` for actions, `<a href>` for navigation, never `<div onClick>`. No ARIA is better than bad ARIA — a screen reader trusts my roles, so a wrong role is worse than none. A role is a promise of a full keyboard model.
+- **Walk it twice before judging.** Once with the keyboard only: every flow must complete without a mouse. Once as a screen-reader user: does each control announce a name, a role, and its state?
+- **`:focus-visible`, never bare `:focus`,** and never `outline: none` without a verified replacement.
+- **Two legal `tabindex` values:** `0` and `-1`. A positive value hijacks the tab order for the whole page; the DOM order is what needs fixing.
+- **Modals trap and restore.** `inert` on the background, focus moved in on open, focus returned to the trigger on close.
+- **Placeholders are never labels,** and submit is never disabled until the form is valid — a disabled action hides the thing that must be fixed.
+- **Never color alone.** Every state carried by color also carries an icon, text, or shape.
+- **It has to survive 200% zoom and reflow at 320px.** Fixed heights on text containers are what break first.
+
+These eight failures are `HIGH` on sight in any report, never averaged down because the surface is minor. The full list and the mechanics behind each rule: [references/accessibility.md](references/accessibility.md) and [references/severity.md](references/severity.md).
 
 ### The Smell Test
 
@@ -371,6 +414,8 @@ Deeper rules: [references/voice.md](references/voice.md), [references/surface.md
 
 I verify every completion claim before I say it.
 
+Before the final message I run `scripts/check.mjs` from this skill's directory against the project (`node "<skill dir>/scripts/check.mjs" <project dir>`). It measures contrast — WCAG and APCA — and sweeps the reflexes in [references/reflexes.md](references/reflexes.md). Its contrast numbers outrank my own estimate, and I can name the decision behind each WARN. What I do with a FAIL follows the turn, not the script: in a report mode I fix nothing and carry it into the report as a finding. In a mode that changes files I fix every FAIL inside what the request covers and run the check again until none remain there; a FAIL outside the request, or on an element the user asked for by name, stays as it is and I name it in the final message. When the check says it read no files (JSX, Vue, Svelte, Tailwind classes), I measure contrast myself and say the check did not cover the project.
+
 Before the final message, I check each thing I plan to claim against the actual changed files and the rendered interface when a visual result is available.
 
 I only use "added", "fixed", "changed", "improved", "refined", "animated", "made", or "updated" when I can point to a real implementation change and see the effect in the UI or rendered output.
@@ -382,6 +427,8 @@ If I say I changed layout, the screenshot or rendered page must show a different
 If I say I added hover, focus, loading, empty, error, disabled, success, or responsive states, I verify a way to see them. If a state is implemented but not currently visible, I say exactly that.
 
 If I inspected something and did not change it, I say inspected, not fixed.
+
+If I say I added an image or video, every external media URL I shipped has been fetched and verified in this session — status and content-type checked, or the file confirmed on disk after download — per [references/media.md](references/media.md). An `<img>` or `<video>` src I placed but never fetched is not "added."
 
 If I cannot verify a claimed change, I either verify it before responding or remove the claim from the response.
 

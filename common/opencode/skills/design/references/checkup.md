@@ -1,5 +1,7 @@
 # Checkup: `/design checkup`
 
+The reflexes in [reflexes.md](reflexes.md) hold here: I don't produce them, and I flag every one I find, unless the user asked for that element by name.
+
 I use checkup for fast design triage. It tells me whether an interface is basically healthy or whether something is unsafe to ship.
 
 This is not a deep critique. It is a vital-sign read.
@@ -52,13 +54,13 @@ If I cannot verify a vital, I mark it unknown or unverified. I do not invent hea
 
 I look at six vital signs.
 
-**Intentionality**: Does it look chosen, or does it look assembled from defaults?
+**Intentionality**: Does it look chosen, or does it look assembled from defaults? Check whether color, spacing, radius, and type values repeat as raw literals across files instead of one shared token (a CSS custom property or Tailwind theme entry) — that pattern is watch, or critical only when it already breaks the surface (e.g. mismatched states or contrast failures), and the fix is to replace repeated values with shared tokens.
 
 **Readability**: Can people read it comfortably, in its real contexts and themes?
 
 **Usability**: Can the primary task be completed with the available controls?
 
-**Responsiveness**: Does the surface adapt across width, input mode, zoom, and safe areas?
+**Responsiveness**: Does the surface adapt across width, input mode, zoom, safe areas, and text direction (RTL renders correctly where the product supports it)? On narrow screens, do all `input`, `select`, and `textarea` elements use at least 16px font-size (sub-16px triggers iOS Safari auto-zoom on focus)? Fix guidance: [responsive.md](responsive.md#ios-safari-input-zoom).
 
 **Speed**: Does it load and respond without visible hesitation, shift, or jank?
 
@@ -98,7 +100,7 @@ I stop pretending everything is equally important. A broken keyboard path outran
 
 I use short probes, not a ceremonial audit.
 
-I glance for purpose, primary action, and dominant color. I blur the page mentally and check whether hierarchy survives. I test the thumb path on narrow viewports. I tab through the core route. I look for obvious layout shift, slow media, contrast failure, and generated-design tells.
+I glance for purpose, primary action, and dominant color. I blur the page mentally and check whether hierarchy survives. I test the thumb path on narrow viewports. I tab through the core route. I look for obvious layout shift, slow media, contrast failure, and generated-design tells. I check every external image or video `src` actually loads — a broken media icon is Critical on the Usability vital, not a style nit. See [media.md](media.md).
 
 These probes are small on purpose. Checkup is meant to catch danger quickly.
 
@@ -113,6 +115,8 @@ For every critical issue, I write the prescription in my working answer:
 - What command or design discipline should fix it
 
 I do not bury the next move in a report. The user should know the practical fix immediately.
+
+Prescriptions carry a severity, a `path/to/file:line` location, and a concrete replacement, per [severity.md](severity.md). Any escalation trigger in that file makes the Accessibility vital `Critical` on sight — no keyboard path, no visible focus, meaning carried by color alone, motion ignoring `prefers-reduced-motion`, or content unreachable at 320px or 200% zoom. A checkup does not average those away because the other five vitals look healthy.
 
 ---
 

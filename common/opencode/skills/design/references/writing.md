@@ -94,6 +94,26 @@ Icon-only controls need accessible names. Link text stands alone. Alt text descr
 
 ---
 
+## Settings And Toggles
+
+A toggle is labeled for what happens when it is **on**: "Send read receipts". The user infers the off state. Labeling the negative ("Don't send read receipts") turns every interaction into a double negative.
+
+When copy refers to another setting, I link straight to it. A "Notification settings" link beats "Go to Settings > Notifications > Email", which goes stale the moment the navigation changes.
+
+---
+
+## Links And Flow Vocabulary
+
+Link text has to make sense out of context, because screen-reader users navigate by a list of the page's links. "Read the billing docs", never "Click here" — which also assumes a mouse. A bare "Learn more" fails the moment two of them appear on one page; each gets a suffix: "Learn more about exports".
+
+A multi-step flow uses one vocabulary throughout: one word to enter, one word to advance — "Continue" or "Next", picked once and kept — and one word to finish. Alternating synonyms across steps makes users wonder whether the buttons do different things.
+
+A confirmation's buttons restate what is about to happen, so the user can answer the dialog from the buttons alone without parsing the paragraph above them. "Delete this project?" is answered with **Delete project** and **Cancel** — never Yes and No, which force the user back up to the question to work out which one is which.
+
+I address the reader as "you", not "the user". In errors I avoid "we", which reads as deflection: "Unable to load content" beats "We're having trouble loading this content".
+
+---
+
 ## Voice And Tone
 
 Voice stays consistent. Tone adapts to the moment.
@@ -109,6 +129,8 @@ I use the same noun for the same concept everywhere. A project does not become a
 I leave room for expansion. German and Finnish get longer. Chinese may use fewer characters but not always less width. Word order changes. Plural rules change.
 
 I keep full sentences as translation units. I avoid string fragments that assume English grammar. I avoid abbreviations when clarity matters.
+
+I never build a sentence by concatenating fragments around a variable — `"You have " + n + " new messages"` assumes English word order and English plural rules, and breaks in most other languages. Full templated strings with proper pluralization instead. I also skip idioms, colloquialisms, and humor that will not survive translation, and I match the verb to the input device: "tap" on touch, "click" with a pointer, "select" when both are possible.
 
 ---
 

@@ -12,6 +12,7 @@ Interaction drives the behavior pass — consult these when each dimension comes
 
 - [button.md](button.md) — for correct button states and the full control system when auditing interactive elements
 - [motion.md](motion.md) — for correct transition timing and easing when specifying state-change animation
+- [accessibility.md](accessibility.md) — for the mechanics behind every behavior in this file: focus rings, tabindex and roving tabindex, focus trapping and restoration, APG keyboard patterns, form labels and error announcement, live regions, and hit-area math
 
 ---
 
@@ -85,6 +86,18 @@ On touch devices, controls need enough room for fingers, not cursors. Adjacent l
 
 If a feature only exists on hover, it does not exist for touch users.
 
+The floor is 24×24px, the working target is 44×44px for touch and 40×40px for desktop when density permits. A small visible control keeps its size and gets an expanded hit area from a pseudo-element on the wrapping label or button — never on the `<input>`, which does not render pseudo-elements reliably. Two interactive elements never have overlapping hit areas: if an expanded area would collide, I shrink it to the largest size that does not. Exact math, exceptions, and recipes: [accessibility.md](accessibility.md#hit-areas).
+
+I detect input mode rather than screen size — `pointer: coarse` for sizing, `hover: hover` for hover affordances — and add `touch-action: manipulation` so taps do not wait out the double-tap-zoom delay.
+
+---
+
+## Direction-Aware Controls
+
+On a product that supports RTL languages, controls that encode reading direction must mirror: back/forward navigation, chevrons, breadcrumbs, carousels, swipe-to-dismiss, and drag handles aligned to text flow. Controls with universal meaning do not: play/pause, checkmarks, the brand mark, media scrubbers.
+
+I check this with the actual `dir="rtl"` rendering, not by eyeballing the LTR version. Logical sizing and spacing belong in layout; see [responsive.md](responsive.md#text-direction).
+
 ---
 
 ## Keyboard Path
@@ -104,6 +117,10 @@ Forms are where users quit, so I make them calm.
 Labels stay visible. Placeholders show examples, not identity. Required fields are clear. Errors appear near the field and preserve input. Validation timing matches the kind of error: format after blur, required on submit, availability after a short wait.
 
 Every error answers what happened and how to recover. Blame is forbidden.
+
+I keep submit enabled until the request starts. A submit button disabled until the form is valid hides the very thing that must be fixed — I let the user submit, then focus the first invalid field, which is both the fix path and the announcement. Once the request starts, the button disables with a spinner and **keeps its original label**. Every field gets the right `type`, an `inputmode` that summons the right mobile keyboard, and an `autocomplete` token so password managers and one-time-code autofill work. I never block paste, and I never filter characters as the user types — I accept the input, trim it, and validate after. Markup and announcement mechanics: [accessibility.md](accessibility.md#forms).
+
+On mobile, I verify every `input`, `select`, and `textarea` uses a font-size of at least 16px. A sub-16px form element triggers iOS Safari auto-zoom on focus, shifting layout and forcing the user to pinch back — it breaks the interaction, not just the visuals. Fix guidance and the specificity gotcha: [responsive.md](responsive.md#ios-safari-input-zoom).
 
 ---
 
@@ -161,6 +178,7 @@ Failure keeps the user's work. Recovery is visible. Retry is available when retr
 - Overlays close and return focus correctly
 - Form errors help without punishing
 - The interface feels responsive even during waits
+- Form inputs on mobile use at least 16px font-size — no iOS Safari auto-zoom on focus
 
 STRICT RULE — NEVER BREAK THIS
 Do not create report.md, any kind of report, summary, analysis file,

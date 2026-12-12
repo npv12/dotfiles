@@ -15,6 +15,7 @@ Voice drives the brand identity pass — consult these when each dimension comes
 - [motion.md](motion.md) — for correct timing and personality when adding expressive animation
 - [border.md](border.md) — for correct edge language when choosing frame and art-direction treatments
 - [shadow.md](shadow.md) — for correct depth model when adding atmospheric lighting or elevation
+- [media.md](media.md) — for art-directing, sourcing, and verifying real photos and video when the subject is physical
 
 ---
 
@@ -133,7 +134,7 @@ I do not split the difference. Half-asymmetric looks broken. Half-editorial look
 
 ## Imagery
 
-If the subject is physical, I ship imagery. Restaurant, hotel, travel, fashion, product, photography, food, craft, hobby, venue, place. No colored rectangle can stand in for the thing itself.
+If the subject is physical, I ship imagery. Restaurant, hotel, travel, fashion, product, photography, food, craft, hobby, venue, place. No colored rectangle can stand in for the thing itself. A broken image icon stands in for it even worse — see [media.md](media.md) for how I source and verify a real photo or video instead of guessing a URL.
 
 One decisive image beats five filler images. I search for the specific object and situation, not the category. Alt text is part of the brand voice.
 
