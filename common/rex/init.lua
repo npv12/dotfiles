@@ -27,17 +27,32 @@ rex.bind("shift+enter", "pane.send_key", { key = "shift+enter" })
 -- Client settings live in the app, not the config file. Each key below is a
 -- client.setting.* action name without that prefix, applied with rex do
 -- apply_settings, which needs Remote Control on in the app.
+-- Table mirrors the app's current settings, captured 2026-12-12. Settings the
+-- app has no client.setting.* action for (inactive fade mode, window
+-- transparency, activity grouping, sidebar side, ssh agent socket, server
+-- options) cannot be captured this way and are left out.
 local settings = {
 	["terminal.cursor.style"] = "block",
+	["terminal.cursor.shaders"] = false,
 	["terminal.typography.font"] = "Helix Mono",
 	["terminal.typography.size"] = 16,
+	["terminal.scrolling.smooth"] = true,
+	["terminal.selection.foreground"] = "theme",
+	["terminal.links.custom_schemes"] = "always",
 	["interface.appearance.style"] = "glass",
-	["interface.appearance.glass"] = true,
+	["interface.appearance.tint"] = true,
+	["interface.app_icon.show_app_icon"] = "dock_only",
+	["interface.panes.density"] = "compact",
+	["interface.panes.headers"] = "hidden",
+	["interface.toolbar.layout"] = "above",
+	["interface.toolbar.auto_hide_toolbar"] = "on_hover",
+	["interface.tabs.color"] = "never",
+	["interface.active_panes.active_border"] = true,
+	["interface.active_panes.active_border_opacity"] = 0.652780330882353,
 	["themes.dark.palette"] = "catppuccin-mocha",
 	["themes.light.palette"] = "catppuccin-latte",
-	["interface.app_icon.show_app_icon"] = "dock_only",
-	["terminal.links.custom_schemes"] = "always",
-	["interface.panes.headers"] = "hidden",
+	["developer.mode.enabled"] = true,
+	["developer.experimental.new_quick_switcher"] = false,
 }
 
 rex.action({
