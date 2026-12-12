@@ -3,7 +3,6 @@
 set -euo pipefail
 
 REPO="npv12/Sine"
-DEFAULT_TAG="macos-2026.12.1"
 APP="/Applications/Zen.app"
 ZEN_ROOT="$HOME/Library/Application Support/zen"
 NEBULA_MARKER="chrome/sine-mods/Nebula"
@@ -19,11 +18,11 @@ usage() {
 	cat <<'EOF'
 Usage: zen-fork.sh install
 
-Downloads the pinned release, verifies package checksums, and installs Sine
+Downloads the latest release, verifies package checksums, and installs Sine
 plus Nebula when it is already in the default profile.
 
 Environment:
-  ZEN_FORK_RELEASE  Release tag to install (default: macos-2026.12.1).
+  ZEN_FORK_RELEASE  Release tag to install (default: latest release).
   ZEN_FORK_PKG_DIR  Use packages from this directory instead of downloading.
 EOF
 }
@@ -97,11 +96,17 @@ do_install() {
 	fi
 
 	command -v gh >/dev/null 2>&1 || die "gh is required to download the release"
-	local tag=${ZEN_FORK_RELEASE:-$DEFAULT_TAG}
 	WORK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/zen-fork.XXXXXX")
 	trap 'rm -rf "${WORK_DIR:-}"' EXIT
-	gh release download "$tag" --repo "$REPO" --dir "$WORK_DIR" \
-		--pattern '*.pkg' --pattern '*.pkg.sha256'
+	if [[ -n ${ZEN_FORK_RELEASE:-} ]]; then
+		log "Downloading release $ZEN_FORK_RELEASE"
+		gh release download "$ZEN_FORK_RELEASE" --repo "$REPO" --dir "$WORK_DIR" \
+			--pattern '*.pkg' --pattern '*.pkg.sha256'
+	else
+		log "Downloading latest release"
+		gh release download --repo "$REPO" --dir "$WORK_DIR" \
+			--pattern '*.pkg' --pattern '*.pkg.sha256'
+	fi
 	verify_checksums "$WORK_DIR"
 	install_packages "$WORK_DIR"
 }
