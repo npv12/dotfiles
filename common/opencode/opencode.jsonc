@@ -25,6 +25,17 @@
     "subagent_depth": 2,
   },
   "permissions": [
+    // claude-skills:start (managed by mise run opencode:deny-claude-skills)
+    { "action": "skill", "resource": "artifact-emulator", "effect": "deny" },
+    { "action": "skill", "resource": "built-in-browser", "effect": "deny" },
+    { "action": "skill", "resource": "chrome-browser", "effect": "deny" },
+    { "action": "skill", "resource": "computer-use", "effect": "deny" },
+    { "action": "skill", "resource": "docs", "effect": "deny" },
+    { "action": "skill", "resource": "google-workspace", "effect": "deny" },
+    { "action": "skill", "resource": "import-memory", "effect": "deny" },
+    { "action": "skill", "resource": "morning", "effect": "deny" },
+    { "action": "skill", "resource": "skill-creator", "effect": "deny" },
+    // claude-skills:end
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
     { "action": "external_directory", "resource": "/private/tmp/*", "effect": "allow" },
@@ -34,6 +45,7 @@
     { "action": "external_directory", "resource": "$HOME/.config/opencode/*", "effect": "allow" },
     { "action": "external_directory", "resource": "$HOME/.local/share/opencode/*", "effect": "allow" },
     { "action": "external_directory", "resource": "$HOME/.cache/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/.claude/*", "effect": "allow" },
     { "action": "shell", "resource": "*", "effect": "allow" }, // Allow all access and then blacklist
     { "action": "shell", "resource": "rm *", "effect": "ask" }, // every spelling: -rf, -fr, -r -f, --recursive
     { "action": "shell", "resource": "rm -rf /*", "effect": "ask" }, // absolute paths: /tmp/x etc. ask, not deny

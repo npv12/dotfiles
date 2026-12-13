@@ -293,6 +293,7 @@
       }
     ],
     "recording_indicator_corner": "bottom_right",
+    "recording_indicator_display": "1",
     "retention": "week",
     "show_recording_indicator": true,
     "speaker_names": true,

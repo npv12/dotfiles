@@ -1,11 +1,11 @@
 ---
 name: code-review
-description: General review checklist distilled from ~330 human and AI review findings on merged PRs. Load when reviewing a diff, plan, or PR, and before reporting your own implementation as done (self-check). Covers the passes that catch most real issues (unneeded code, reimplemented helpers, missed sibling paths), boundaries, data semantics, test quality, PR hygiene, what not to block on, and the preferred fix order (delete, reuse, extend, new). Pair it with the repository's own *-review skill when one exists. Trigger on "review", "code review", "self-review", "check my diff", "before reporting", "before raising a PR".
+description: "Use when reviewing a diff, plan, or PR, and before reporting your own work as done."
 ---
 
 # Code review
 
-Run the passes in order. In past reviews the first three found most of the real issues. The repo's own `*-review` skill, if it has one, names the concrete helpers and conventions, and its rules win when they conflict with these.
+Run the passes in order; the first three catch most issues. The repo's own `*-review` skill, if it has one, names the concrete helpers and conventions, and its rules win when they conflict with these.
 
 When self-checking your own work, run the same passes on your diff and apply the fixes yourself before reporting.
 
@@ -58,8 +58,19 @@ When self-checking your own work, run the same passes on your diff and apply the
    - intentional behavior changes missing from the description;
    - names that don't match behavior;
    - unexplained magic numbers or math, where simplifying usually beats commenting.
+8. **Blast radius.** Name the one fact the change's safety depends on; spend effort proving that fact, not listing maybes. Look where grep stops:
+   - pinned library version and its source, plus any local patch;
+   - wire and DB formats another language or version reads;
+   - feature flags, and code three hops downstream of the changed symbol;
+   - timing boundaries: async order, teardown, unmount.
+   - Prove the fact by running real code when cheap: a small script or one targeted test that calls the exact function and fails loud if wrong. State the proof level reached (assertion, pointed-at line, walked path, ran it, reproduced live); unproved means say unproved.
+   - Keep confirmed risks and checked-and-cleared items separate. Cite a real `file:line`; never invent a caller or API.
 
 Flag concurrency and performance only with a realistic trigger: duplicate work or data loss under normal use, N+1 queries, unbounded loads on real data sizes, or blocking I/O on hot paths.
+
+## Specialist lenses
+
+Apply a lens from `references/lenses.md` in this skill's directory only when its trigger appears in the diff: auth, session, tenant, secrets, crypto, or untrusted input touched -> Security; schema, migration, backfill, or index touched -> Data migration; endpoint or wire format touched -> API contract; a kind x owner-action settle path (proposals, holds, approvals, queues) touched -> State machines. One triggered lens is enough; do not run all four on every diff. Lenses add checks, calibration below still decides what blocks.
 
 ## Calibration
 

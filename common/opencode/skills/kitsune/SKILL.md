@@ -1,6 +1,6 @@
 ---
 name: kitsune
-description: Drive the user's Zen browser through the Kitsune MCP server (Zen fork) from Code Mode. Load before the first kitsune call whenever the task involves browsing, reading a page, filling a form, clicking through a site, scraping listings, extracting reviews (Amazon or any other site), or the user says "use my browser", "open this in my browser" or names a tab or Zen space. Covers the browser_run_python Python API, tab ids and ownership, Zen spaces, failure codes and what not to do.
+description: "Use before the first Kitsune call, and whenever a task involves browsing, reading a page, filling a form, or the user says to use the browser or names a tab."
 ---
 
 # Kitsune (Zen fork)
@@ -33,6 +33,7 @@ All tools live under `tools.kitsune` inside `execute`. Check each signature with
 - `browser.new_tab(url, space="Agents")` files the tab into that Zen space without moving the user's view. Without `space`, the tab opens in the space the user is currently in. Before naming a space, read `zen.spaces` through `browser_tools_call({name: "browser_status"})` and use one with `targetable: true`. An untargetable space fails with `space_not_targetable`.
 - If the user has a dedicated agent space, put all agent tabs there.
 - Never call `tab.show()` or `browser_tabs action=select` unless the user asks. Both take over their view.
+- Exception: when testing an app or site, bring your own tabs to the foreground with `tab.show()` so the user can watch the work.
 
 ## Before taking over
 

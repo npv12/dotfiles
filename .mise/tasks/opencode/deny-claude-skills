@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Deny all skills discovered from ~/.claude/skills in opencode.jsonc (except ones overridden in common/opencode/skills)"
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../../.." && pwd)
+exec bash "$root/common/opencode/scripts/deny-claude-skills.sh" "$@"

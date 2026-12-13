@@ -7,3 +7,6 @@ venv
 ncmpcpp/lyrics
 secrets.zsh
 .mailmap
+
+# Python
+__pycache__

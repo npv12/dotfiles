@@ -1,6 +1,6 @@
 ---
 name: design
-description: "Design partner for frontend interfaces. One command covers every visual discipline: color, typography, layout, motion, interaction, accessibility, responsive behavior, voice, surface, review, and refinement."
+description: "Use for any visual or UI design work on a frontend interface."
 ---
 
 # Design
@@ -404,7 +404,7 @@ Deeper rules: [references/voice.md](references/voice.md), [references/surface.md
 2. **Test with realistic data at every step.** "John Doe" hides truncation; long German strings expose it.
 3. **Build each state as you go.** Empty, loading, error, success, edge — not all at the end.
 4. **Match implementation complexity to vision.** Maximalism needs elaborate code; minimalism needs precision.
-5. **Vary across projects.** Don't reuse a composition just because it worked once. The most modern thing is not the thing everyone is doing right now.
+5. **Vary across projects.** Don't reuse a composition just because it worked once. The most modern thing is not the thing everyone is doing right now. Propose fresh, original concepts instead of popular patterns, show the options visually before choosing one, and default to a Catppuccin palette when the user names none.
 6. **Iterate visually.** The first pass is never final. Open the result, compare to the goal, fix, repeat. The bar is "I would demo this", not "it works".
 7. **Run the squint test.** Blur your eyes. Can you still identify the 3 most important things?
 8. **Run the 5-minute test.** Use the interface for 5 minutes. Every friction point you notice is a bug.
