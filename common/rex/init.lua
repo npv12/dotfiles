@@ -28,9 +28,14 @@ rex.bind("shift+enter", "pane.send_key", { key = "shift+enter" })
 -- client.setting.* action name without that prefix, applied with rex do
 -- apply_settings, which needs Remote Control on in the app.
 -- Table mirrors the app's current settings, captured 2026-12-12. Settings the
--- app has no client.setting.* action for (inactive fade mode, window
--- transparency, activity grouping, sidebar side, ssh agent socket, server
--- options) cannot be captured this way and are left out.
+-- app has no client.setting.* action for (inactive fade mode, activity
+-- grouping, sidebar side, ssh agent socket, server options) cannot be
+-- captured this way and are left out.
+-- Window transparency (25%) also has no action; it is set outside this table
+-- with defaults writes while Rex is quit:
+--   Workspace.experiments.isAdvancedAppearanceEnabled = true
+--   Workspace.usesAdvancedCustomization = true
+--   Workspace.windowTransparencyPercent = 25
 local settings = {
 	["terminal.cursor.style"] = "block",
 	["terminal.cursor.shaders"] = false,
