@@ -1,9 +1,6 @@
 {
   "$schema": "https://opencode.ai/v2/config.json",
-  "plugins": [
-    "@npv12/opencode-memory-md",
-    "@npv12/opencode-quota",
-  ],
+  "plugins": ["@npv12/opencode-memory-md", "@npv12/opencode-quota"],
   "default_agent": "build",
   "agents": {
     "plan": {
@@ -23,7 +20,16 @@
   },
   "experimental": {
     "subagent_depth": 2,
+    "image_generate": false,
+    "video_generate": false,
   },
+  "policies": [
+      { "action": "tool.use", "resource": "shell:*KUBECONFIG*", "effect": "deny" },
+      { "action": "tool.use", "resource": "shell:*--kubeconfig*", "effect": "deny" },
+      { "action": "tool.use", "resource": "shell:*/simbian/kube*", "effect": "deny" },
+      { "action": "tool.use", "resource": "shell:kubectl", "effect": "deny" },
+      { "action": "tool.use", "resource": "shell:kubectl *", "effect": "deny" }
+  ],
   "permissions": [
     // claude-skills:start (managed by mise run opencode:deny-claude-skills)
     { "action": "skill", "resource": "artifact-emulator", "effect": "deny" },
@@ -38,14 +44,48 @@
     // claude-skills:end
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "/private/tmp/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "/var/folders/*/*/T/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "/private/var/folders/*/*/T/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "$HOME/.config/opencode/memory", "effect": "allow" },
-    { "action": "external_directory", "resource": "$HOME/.config/opencode/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "$HOME/.local/share/opencode/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "$HOME/.cache/opencode/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "$HOME/.claude/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/.kube", "effect": "deny" },
+    { "action": "external_directory", "resource": "$HOME/.kube/*", "effect": "deny" },
+    {
+      "action": "external_directory",
+      "resource": "/private/tmp/*",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "/var/folders/*/*/T/*",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "/private/var/folders/*/*/T/*",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.config/opencode/memory",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.config/opencode/*",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.local/share/opencode/*",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.cache/opencode/*",
+      "effect": "allow",
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.claude/*",
+      "effect": "allow",
+    },
     { "action": "shell", "resource": "*", "effect": "allow" }, // Allow all access and then blacklist
     { "action": "shell", "resource": "rm *", "effect": "ask" }, // every spelling: -rf, -fr, -r -f, --recursive
     { "action": "shell", "resource": "rm -rf /*", "effect": "ask" }, // absolute paths: /tmp/x etc. ask, not deny
@@ -115,6 +155,13 @@
     { "action": "shell", "resource": "newfs_*", "effect": "deny" },
     { "action": "shell", "resource": "dd *of=/dev/*", "effect": "deny" }, // raw device write
     { "action": "shell", "resource": "gh repo delete *", "effect": "deny" },
+    { "action": "shell", "resource": "kubectl", "effect": "deny" },
+    { "action": "shell", "resource": "kubectl *", "effect": "deny" },
+    { "action": "shell", "resource": "*/kubectl *", "effect": "deny" },
+    { "action": "shell", "resource": "*/simbian/kube*", "effect": "deny" },
+    { "action": "shell", "resource": "*/.kube*", "effect": "deny" },
+    { "action": "shell", "resource": "*KUBECONFIG*", "effect": "deny" },
+    { "action": "shell", "resource": "*--kubeconfig*", "effect": "deny" },
   ],
   "providers": {
     "openai": {
@@ -136,8 +183,8 @@
         // announced and the tab it lands on is confirmed first.
         "environment": {
           "KITSUNE_ASK_BEFORE_ACT": "0",
-          "KITSUNE_ASK_NAVIGATION": "0"
-        }
+          "KITSUNE_ASK_NAVIGATION": "0",
+        },
       },
     },
   },
