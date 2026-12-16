@@ -86,7 +86,60 @@
       "resource": "$HOME/.claude/*",
       "effect": "allow",
     },
-    { "action": "shell", "resource": "*", "effect": "allow" }, // Allow all access and then blacklist
+    // Default: ask for every shell command; allow routine commands explicitly so new rules
+    // can be appended below without being shadowed by a broad allow.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    // routine navigation and file inspection
+    { "action": "shell", "resource": "cd *", "effect": "allow" },
+    { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "echo *", "effect": "allow" },
+    { "action": "shell", "resource": "printf *", "effect": "allow" },
+    { "action": "shell", "resource": "cat *", "effect": "allow" },
+    { "action": "shell", "resource": "head *", "effect": "allow" },
+    { "action": "shell", "resource": "tail *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" },
+    { "action": "shell", "resource": "nl *", "effect": "allow" },
+    { "action": "shell", "resource": "cut *", "effect": "allow" },
+    { "action": "shell", "resource": "sort *", "effect": "allow" },
+    { "action": "shell", "resource": "uniq *", "effect": "allow" },
+    { "action": "shell", "resource": "tr *", "effect": "allow" },
+    { "action": "shell", "resource": "diff *", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
+    { "action": "shell", "resource": "command *", "effect": "allow" },
+    { "action": "shell", "resource": "date *", "effect": "allow" },
+    { "action": "shell", "resource": "sleep *", "effect": "allow" },
+    { "action": "shell", "resource": "du *", "effect": "allow" },
+    { "action": "shell", "resource": "file *", "effect": "allow" },
+    { "action": "shell", "resource": "stat *", "effect": "allow" },
+    { "action": "shell", "resource": "mkdir *", "effect": "ask" },
+    { "action": "shell", "resource": "touch *", "effect": "allow" },
+    { "action": "shell", "resource": "cp *", "effect": "ask" },
+    // search and text processing
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "fd *", "effect": "allow" },
+    { "action": "shell", "resource": "find *", "effect": "allow" },
+    { "action": "shell", "resource": "sed *", "effect": "allow" },
+    { "action": "shell", "resource": "awk *", "effect": "ask" },
+    { "action": "shell", "resource": "jq *", "effect": "allow" },
+    // version control and github
+    { "action": "shell", "resource": "git *", "effect": "allow" },
+    { "action": "shell", "resource": "gh *", "effect": "allow" },
+    // dev tooling
+    { "action": "shell", "resource": "docker *", "effect": "allow" },
+    { "action": "shell", "resource": "make *", "effect": "allow" },
+    { "action": "shell", "resource": "mise *", "effect": "allow" },
+    { "action": "shell", "resource": "yarn *", "effect": "allow" },
+    { "action": "shell", "resource": "npx *", "effect": "allow" },
+    { "action": "shell", "resource": "ruff *", "effect": "allow" },
+    { "action": "shell", "resource": "isort *", "effect": "allow" },
+    { "action": "shell", "resource": "black *", "effect": "allow" },
+    // explicit requests
+    { "action": "shell", "resource": "adb *", "effect": "allow" },
+    { "action": "shell", "resource": "curl *", "effect": "allow" },
+    { "action": "shell", "resource": "*.opencode/skills/* *", "effect": "allow" },
+    { "action": "shell", "resource": "defaults read *", "effect": "allow" },
     { "action": "shell", "resource": "rm *", "effect": "ask" }, // every spelling: -rf, -fr, -r -f, --recursive
     { "action": "shell", "resource": "rm -rf /*", "effect": "ask" }, // absolute paths: /tmp/x etc. ask, not deny
     { "action": "shell", "resource": "find * -delete *", "effect": "ask" },
@@ -131,7 +184,6 @@
     { "action": "shell", "resource": "curl * | *", "effect": "ask" }, // pipe-to-shell
     { "action": "shell", "resource": "wget * | *", "effect": "ask" },
     // github cli
-    { "action": "shell", "resource": "gh *", "effect": "allow" },
     { "action": "shell", "resource": "gh pr create *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
     { "action": "shell", "resource": "gh release create *", "effect": "ask" },
@@ -167,6 +219,13 @@
     "openai": {
       "settings": {
         "compaction": { "type": "native" },
+      },
+    },
+    "claude-agent": {
+      "models": {
+        "opus": {
+          "limit": { "context": 512000, "input": 512000 },
+        },
       },
     },
   },
