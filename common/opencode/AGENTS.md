@@ -8,6 +8,7 @@
 ## Code
 - Prefer the simplest general solution and reuse existing helpers where they fit.
 - Keep early PRs narrow and avoid major rewrites unless requested.
+- Route every PR review and code review through the `reviewer` agent; do not review inline.
 - Comment when the reason or constraint is hard to infer from the code.
 - Remove dead, duplicate, or speculative code and debug output from your changes.
 - Prefer dedicated search tools, falling back to `fd` for paths and `rg` for contents.

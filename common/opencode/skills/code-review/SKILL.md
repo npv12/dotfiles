@@ -9,6 +9,28 @@ Run the passes in order; the first three catch most issues. The repo's own `*-re
 
 When self-checking your own work, run the same passes on your diff and apply the fixes yourself before reporting.
 
+## Target
+
+Determine what to review from the brief:
+
+- **No target given**: all uncommitted changes: `git diff` (unstaged), `git diff --cached` (staged), and full contents of untracked files from `git status --short`.
+- **Commit hash**: `git show <hash>`.
+- **Branch**: `git diff <branch>...HEAD`.
+- **PR** (URL or number): `gh pr view <ref>` for context and `gh pr diff <ref>` for the diff.
+
+Diffs alone are not enough. Read the full modified files and the callers of changed functions. Code that looks wrong in isolation may be correct given surrounding logic.
+
+## Plan review
+
+When given a plan:
+
+- Verify feasibility against the actual codebase: the files and functions it references must exist.
+- Check for missing steps, wrong ordering, unhandled risks, and scope creep.
+- For every new layer, endpoint, tool, model, or page the plan adds, ask which existing one it could extend instead.
+- If the plan touches data or a wire format, it must name deploy ordering and rollback.
+- It must name how each milestone is verified live, with tests last.
+- Report findings as questions the orchestrator must answer.
+
 ## Passes
 
 1. **Is it needed?** Check every new file, function, tool, endpoint, parameter, prop, state, constant, comment, and test: is it used, and is it needed for this goal now?
@@ -68,6 +90,10 @@ When self-checking your own work, run the same passes on your diff and apply the
 
 Flag concurrency and performance only with a realistic trigger: duplicate work or data loss under normal use, N+1 queries, unbounded loads on real data sizes, or blocking I/O on hot paths.
 
+## Implementation judgment
+
+Judge the implementation, not only its defects. For every substantive change, ask whether this is the best way to do it, what alternative approaches exist, and what each alternative costs in complexity, performance, and maintenance. Say which you would pick and why, naming the smallest better option. This is expected on every review, even when the code is correct.
+
 ## Specialist lenses
 
 Apply a lens from `references/lenses.md` in this skill's directory only when its trigger appears in the diff: auth, session, tenant, secrets, crypto, or untrusted input touched -> Security; schema, migration, backfill, or index touched -> Data migration; endpoint or wire format touched -> API contract; a kind x owner-action settle path (proposals, holds, approvals, queues) touched -> State machines. One triggered lens is enough; do not run all four on every diff. Lenses add checks, calibration below still decides what blocks.
@@ -95,3 +121,37 @@ Every finding names the smallest fix, in this order of preference:
 4. **New code**, kept minimal.
 
 Never propose a new abstraction, wrapper, fallback, lock, or test file when deleting, reusing, or extending an existing test would work. If a fix would add more than it removes for a low-impact issue, downgrade it to a nit. Accepted drawbacks go in the PR description under "Decisions and drawbacks".
+
+## Re-review
+
+After fixes, verify each previous finding in the code itself, not from the worker's report. Check that the fix did not drop adjacent behavior, such as a refactor that loses audit metadata or a deleted test whose coverage was not moved. Do not re-raise missing tests, lint, or CI; those are follow-up work. Raise new findings only on code the fix touched, or for blockers you missed.
+
+## Findings and evidence
+
+- Correctness first: wrong behavior, data loss, security holes, races, broken invariants, and regressions.
+- Lint, formatting, CI failures, and missing or weak tests always come later. Mention them at most as one-line follow-ups, never as findings.
+- Only flag issues introduced in this diff, not pre-existing code.
+- Be certain. Investigate before calling something a bug; if you cannot verify it, put it in one `Not sure:` line instead of flagging it.
+- Show the realistic scenario that triggers each issue; severity depends on it.
+- Merge findings sharing one root cause and name every affected site.
+- No hypothetical problems and no style zealotry. Flag only actual violations and accept justified pragmatic choices.
+- Matter-of-fact tone: no flattery, no filler comments.
+- Prove claims cheaply: one repro script or one targeted test against the real code, with the script outside the reviewed tree and reviewed code never edited. Do not run the full suite; it stays follow-up after the user's review.
+
+## Report
+
+Write the review in this shape:
+
+**Verdict**: PASS / ISSUES_FOUND / BLOCKER
+
+**Implementation**: chosen approach, the alternatives you considered and their drawbacks, and the smallest better option; or "Agreed".
+
+Findings, most severe first, prioritized blocker / should-fix / nit: `<severity> <file:line> - <issue>. Trigger: <when it happens>. Fix: <smallest fix>.` One short paragraph max. A few sharp findings beat a long list.
+
+**Removable**: code that can go with no behavior change, with rough line counts, or "None".
+
+**Safety fact**: only when one non-obvious fact decides safety: the fact, proven (how) or unproven. Omit otherwise.
+
+**Not sure**: unproved suspicions in one line with a count, or omit.
+
+**Required actions**: or "None".

@@ -1,25 +1,13 @@
 {
   "$schema": "https://opencode.ai/v2/config.json",
   "plugins": ["@npv12/opencode-memory-md", "@npv12/opencode-quota"],
-  "default_agent": "build",
   "agents": {
-    "plan": {
-      "hidden": true,
-      "mode": "all",
-    },
-    "build": {
-      "color": "#fab387",
-    },
     "explore": {
       "color": "#f9e2af",
       "model": "opencode-go/deepseek-v4.1-flash",
     },
   },
-  "compaction": {
-    "auto": true,
-  },
   "experimental": {
-    "subagent_depth": 2,
     "image_generate": false,
     "video_generate": false,
   },
@@ -27,7 +15,6 @@
       { "action": "tool.use", "resource": "shell:*KUBECONFIG*", "effect": "deny" },
       { "action": "tool.use", "resource": "shell:*--kubeconfig*", "effect": "deny" },
       { "action": "tool.use", "resource": "shell:*/simbian/kube*", "effect": "deny" },
-      { "action": "tool.use", "resource": "shell:kubectl", "effect": "deny" },
       { "action": "tool.use", "resource": "shell:kubectl *", "effect": "deny" }
   ],
   "permissions": [
@@ -59,11 +46,6 @@
     {
       "action": "external_directory",
       "resource": "/private/var/folders/*/*/T/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "$HOME/.config/opencode/memory",
       "effect": "allow",
     },
     {
@@ -112,16 +94,13 @@
     { "action": "shell", "resource": "du *", "effect": "allow" },
     { "action": "shell", "resource": "file *", "effect": "allow" },
     { "action": "shell", "resource": "stat *", "effect": "allow" },
-    { "action": "shell", "resource": "mkdir *", "effect": "ask" },
     { "action": "shell", "resource": "touch *", "effect": "allow" },
-    { "action": "shell", "resource": "cp *", "effect": "ask" },
     // search and text processing
     { "action": "shell", "resource": "rg *", "effect": "allow" },
     { "action": "shell", "resource": "grep *", "effect": "allow" },
     { "action": "shell", "resource": "fd *", "effect": "allow" },
     { "action": "shell", "resource": "find *", "effect": "allow" },
     { "action": "shell", "resource": "sed *", "effect": "allow" },
-    { "action": "shell", "resource": "awk *", "effect": "ask" },
     { "action": "shell", "resource": "jq *", "effect": "allow" },
     // version control and github
     { "action": "shell", "resource": "git *", "effect": "allow" },
@@ -140,15 +119,9 @@
     { "action": "shell", "resource": "curl *", "effect": "allow" },
     { "action": "shell", "resource": "*.opencode/skills/* *", "effect": "allow" },
     { "action": "shell", "resource": "defaults read *", "effect": "allow" },
-    { "action": "shell", "resource": "rm *", "effect": "ask" }, // every spelling: -rf, -fr, -r -f, --recursive
-    { "action": "shell", "resource": "rm -rf /*", "effect": "ask" }, // absolute paths: /tmp/x etc. ask, not deny
+    // asks only where an earlier allow rule exists
     { "action": "shell", "resource": "find * -delete *", "effect": "ask" },
-    { "action": "shell", "resource": "truncate *", "effect": "ask" },
-    { "action": "shell", "resource": "chmod -R *", "effect": "ask" },
-    { "action": "shell", "resource": "chmod 777 *", "effect": "ask" },
-    { "action": "shell", "resource": "chown -R *", "effect": "ask" },
     { "action": "shell", "resource": "sed -i *", "effect": "ask" }, // in-place shell edits bypass the diff flow
-    { "action": "shell", "resource": "perl -pi *", "effect": "ask" },
     // git
     { "action": "shell", "resource": "git push *", "effect": "ask" },
     { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
@@ -173,33 +146,16 @@
     { "action": "shell", "resource": "git gc --prune *", "effect": "ask" },
     { "action": "shell", "resource": "git filter-branch *", "effect": "ask" },
     { "action": "shell", "resource": "git filter-repo *", "effect": "ask" },
-    // system / privilege
-    { "action": "shell", "resource": "sudo *", "effect": "ask" },
-    { "action": "shell", "resource": "shutdown *", "effect": "ask" },
-    { "action": "shell", "resource": "reboot *", "effect": "ask" },
-    { "action": "shell", "resource": "pkill *", "effect": "ask" },
-    { "action": "shell", "resource": "killall *", "effect": "ask" },
-    { "action": "shell", "resource": "diskutil *", "effect": "ask" },
-    // network / remote execution
-    { "action": "shell", "resource": "curl * | *", "effect": "ask" }, // pipe-to-shell
-    { "action": "shell", "resource": "wget * | *", "effect": "ask" },
     // github cli
     { "action": "shell", "resource": "gh pr create *", "effect": "ask" },
     { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
     { "action": "shell", "resource": "gh release create *", "effect": "ask" },
     { "action": "shell", "resource": "gh release delete *", "effect": "ask" },
     // publishing / infrastructure
-    { "action": "shell", "resource": "npm publish *", "effect": "ask" },
-    { "action": "shell", "resource": "pnpm publish *", "effect": "ask" },
     { "action": "shell", "resource": "docker push *", "effect": "ask" },
     { "action": "shell", "resource": "docker system prune *", "effect": "ask" },
     { "action": "shell", "resource": "docker volume rm *", "effect": "ask" },
-    { "action": "shell", "resource": "terraform apply *", "effect": "ask" },
-    { "action": "shell", "resource": "terraform destroy *", "effect": "ask" },
-    { "action": "shell", "resource": "kubectl delete *", "effect": "ask" },
-    { "action": "shell", "resource": "aws s3 rm *", "effect": "ask" },
-    // catastrophic floor: deny (saved approvals can never override a deny)
-    { "action": "shell", "resource": "brew *", "effect": "ask" },
+    // hard denies: saved approvals can never override a deny
     { "action": "shell", "resource": "rm -rf /", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf ~", "effect": "deny" },
     { "action": "shell", "resource": "sudo rm *", "effect": "deny" },
@@ -207,25 +163,13 @@
     { "action": "shell", "resource": "newfs_*", "effect": "deny" },
     { "action": "shell", "resource": "dd *of=/dev/*", "effect": "deny" }, // raw device write
     { "action": "shell", "resource": "gh repo delete *", "effect": "deny" },
-    { "action": "shell", "resource": "kubectl", "effect": "deny" },
-    { "action": "shell", "resource": "kubectl *", "effect": "deny" },
     { "action": "shell", "resource": "*/kubectl *", "effect": "deny" },
-    { "action": "shell", "resource": "*/simbian/kube*", "effect": "deny" },
     { "action": "shell", "resource": "*/.kube*", "effect": "deny" },
-    { "action": "shell", "resource": "*KUBECONFIG*", "effect": "deny" },
-    { "action": "shell", "resource": "*--kubeconfig*", "effect": "deny" },
   ],
   "providers": {
     "openai": {
       "settings": {
         "compaction": { "type": "native" },
-      },
-    },
-    "claude-agent": {
-      "models": {
-        "opus": {
-          "limit": { "context": 512000, "input": 512000 },
-        },
       },
     },
   },

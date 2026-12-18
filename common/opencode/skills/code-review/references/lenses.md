@@ -1,9 +1,7 @@
 # Specialist lenses
 
 Conditional checklists for the `code-review` skill. Apply a lens only when its
-trigger is in the diff. Distilled paraphrase, not copied text: security, data
-migration, API contract, and state-machine lenses from garrytan/gstack
-`review/specialists/*` (MIT, Garry Tan).
+trigger is in the diff.
 
 ## Security
 
