@@ -156,7 +156,10 @@
   },
   "terminal": {
     "cursor_shape": "underline",
-    "font_family": "JetBrainsMono Nerd Font Mono",
+    "font_family": "Helix Mono",
+    "font_fallbacks": [
+      "Symbols Nerd Font Mono"
+    ],
     "font_size": 14,
     "line_height": "standard"
   },

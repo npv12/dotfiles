@@ -1,18 +1,7 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "plugins": [
-    "@npv12/opencode-context-sidebar",
-    "@npv12/opencode-recap",
-    "@npv12/opencode-links",
-    "@npv12/opencode-quick-quote",
-    "-opencode.sidebar.context",
-    {
-      "package": "@npv12/opencode-ghost",
-      "options": {
-        "model": "opencode-go/hy4-flash#none"
-      }
-    },
-    "@npv12/opencode-tps@latest"
+    "-opencode.sidebar.context"
   ],
   "theme": {
     "name": "catppuccin-mocha-peach"

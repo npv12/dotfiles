@@ -6,7 +6,7 @@ Run cross-session memory consolidation for OpenCode (time range: $ARGUMENTS, def
 
 Pipeline: AUDIT -> GATHER (parallel workers) -> CONSOLIDATE -> ANALYZE -> PROPOSE -> APPLY (on approval).
 
-Target files live under `~/.config/opencode/memory/`. The helper is `~/dotfiles/common/opencode/scripts/memory-sessions.py` (read-only; subcommands `sessions`, `coverage`, `dump`).
+Target files live under `~/.config/opencode/memory/`. The helper is `~/dotfiles/common/opencode/scripts/memory-sessions.py` (read-only; subcommands `sessions`, `coverage`, `missed`, `dump`).
 
 ## Hard rules
 
@@ -30,9 +30,11 @@ Build a coverage table and a health list before reading any session content.
 
 ```
 python3 ~/dotfiles/common/opencode/scripts/memory-sessions.py coverage --from YYYY-MM-DD --to YYYY-MM-DD
+python3 ~/dotfiles/common/opencode/scripts/memory-sessions.py missed --from YYYY-MM-DD --to YYYY-MM-DD
 ```
 
 Report:
+- Sessions that never wrote to memory (`missed`). A daily file existing does not mean its sessions are in it.
 - Days with sessions but no daily file, and days with a file but no entries.
 - Project files older than 30 days; flag dormant ones, do not delete them.
 - Orphan or malformed filenames (for example a bare `.md`).
@@ -104,7 +106,7 @@ Only after approval:
 
 1. Back up.
 2. Apply targeted edits per target file. Rewrite contradictory entries instead of appending a second version.
-3. Backfill daily logs: create a missing day file when that day has sessions, one timestamped entry per session using the real start time.
+3. Backfill daily logs: add one timestamped entry, using the real start time, for each session listed by `missed` that did work worth finding later. Create the day file if it does not exist.
 4. Delete retired files and merged orphans.
 5. Trigger `memory reindex` after any deletion.
 6. Re-read every modified file.

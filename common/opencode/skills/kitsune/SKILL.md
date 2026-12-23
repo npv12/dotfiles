@@ -9,13 +9,18 @@ All tools live under `tools.kitsune` inside `execute`. Check each signature with
 
 ## Entry points
 
-- `browser_run_python({code, timeout})`: use this for nearly everything (reads, clicks, fills, waits, new tabs). `browser`, `tab`, `time`, `re` and `json` are preloaded. Do not call `kitsune.connect()`.
-- `browser_tools_call({name, arguments})`: use it to recover one operation after a script stops for `needs_user`, or call it with `name` alone to inspect a direct tool's schema. Do not use it for the normal browsing loop, and never replay work that already finished.
-- `browser_ask_user({reason, message, tab_id})`: for sign-in, CAPTCHA (`human_check`), a control that ignores synthetic clicks (`trusted_input`), or a choice (`other`).
-- `browser_resume({call, resume_token})`: continues a stopped batch, parallel or workflow call. Never put resume or confirm tokens inside a script.
-- `browser_take_screenshot`: only when you need an image. Text reads are cheaper.
-- `browser_tabs({action: "request", tab_id, reason})`: asks the user to hand over a tab.
-- `browser_status` and every other registry tool are not direct entries here: call `browser_tools_call({name: "browser_status", arguments: {}})`. It reports `zen.spaces`.
+A session lists `browser_open_tab`, `browser_tabs` and `browser_run_python`. `browser_recover` appears once a result needs it.
+
+- `browser_run_python({code, timeout})`: use this for nearly everything (reads, clicks, fills, waits). `browser`, `tab`, `time`, `re` and `json` are preloaded. Do not call `kitsune.connect()`.
+  - Image: `result = tab.screenshot(preview=True)`, only when you need to see the page. Text reads are cheaper.
+  - Status: `browser.status()` returns `zen.spaces`, and `paused: true` while the user has Kitsune paused.
+- `browser_open_tab({url, reason, space})`: open tabs with this, directly, never through `browser_recover` or a script. `reason` is one short line saying why. It returns `tabId`; then use `browser.tab(tabId)` in scripts. If the user turned on ask-on-open, each call asks them in a Kitsune prompt showing the URL, the space and the reason.
+- `browser_tabs({action: "request", tab_id, reason})`: asks the user to hand over one of their tabs.
+- `browser_recover`: only after a stop, and follow the stop's hint.
+  - `action: "resume"` with `call`, `resume_token`: continues a stopped batch, parallel or workflow call.
+  - `action: "ask"` with `reason`, `message`, `tab_id`: hands a step to the user (sign-in, CAPTCHA `human_check`, a control that ignores synthetic clicks `trusted_input`, or a choice `other`).
+  - `action: "tool"` with `name`, `arguments`: runs one held operation as a direct call, so the user is asked about it. Never replay work that already finished.
+- Never put resume or confirm tokens inside a script.
 
 ## One call, one observation
 
@@ -30,20 +35,16 @@ All tools live under `tools.kitsune` inside `execute`. Check each signature with
 - Ids come from `browser.tabs()`, which returns dicts with `id, url, title, active, owned, index`, plus `hidden`, `space` and `container` in this fork. `browser.tab(id)` takes that id. It is never a list position.
 - Tabs in other Zen spaces are listed with `hidden: true, index: null`. They are live and take reads and writes like any other tab. Never treat them as closed.
 - Tabs you created (`owned: true`) are writable. User tabs are read-only. Writes to them fail with `user_tab_read_only`, nothing runs, and you get no prompt. Do not retry or work around it. Either ask for the tab with `browser_tabs action=request`, or open your own tab.
-- `browser.new_tab(url, space="Agents")` files the tab into that Zen space without moving the user's view. Without `space`, the tab opens in the space the user is currently in. Before naming a space, read `zen.spaces` through `browser_tools_call({name: "browser_status"})` and use one with `targetable: true`. An untargetable space fails with `space_not_targetable`.
+- `browser_open_tab({url, reason, space: "Agents"})` files the tab into that Zen space without moving the user's view. Without `space`, the tab opens in the space the user is currently in. Before naming a space, read `browser.status()["zen"]["spaces"]` in a script and use one with `targetable: true`. An untargetable space fails with `space_not_targetable`.
 - If the user has a dedicated agent space, put all agent tabs there.
-- Never call `tab.show()` or `browser_tabs action=select` unless the user asks. Both take over their view.
+- Never call `tab.show()` unless the user asks. It takes over their view.
 - Exception: when testing an app or site, bring your own tabs to the foreground with `tab.show()` so the user can watch the work.
 
 ## Before taking over
 
 - Ask the user which tab or space to use, then act only there. If they already have the page open, use that tab (read it, or request it) instead of opening a duplicate.
-- Ask-before-act holds writes until the user approves them, and with `askNavigation` it also holds every
-  navigate, new tab and new window. The prompt names the URL and the tab. Wait for approval, then run only
-  the remaining work; do not route around the hold.
-- A declined hold (`decision: "declined"`) is the person choosing not to go there. Ask which tab or space
-  they want instead; do not repeat the call. `browser_resume(call, resume_token)` asks them again, so use it
-  only when they ask you to.
+- Open tabs with `browser_open_tab`. With ask-on-open on, that call asks the user once and the tab is then yours with no more prompts, while `browser.new_tab`, batch `newTab` and new windows fail with `open_tab_tool_required`; do not retry them.
+- A rejected `browser_open_tab` is the person choosing not to go there. Ask which tab or space they want instead; do not repeat the call.
 
 ## Failures
 
@@ -53,7 +54,9 @@ All tools live under `tools.kitsune` inside `execute`. Check each signature with
 | `tab_unavailable` | the browser did not answer; this does not prove the tab closed | retry once, then re-list `browser.tabs()` and use the id it returns |
 | `user_active` | the person is typing or using that tab; nothing ran | wait a few seconds and retry, or move to your own tab |
 | `user_tab_read_only` | write to a user tab | ask (`request`) or open your own tab |
-| `needs_user` | approval required | ask the user, then `browser_tools_call` that one op |
+| `needs_user` | approval required | follow its hint; a held step runs through `browser_recover` action=tool, which asks the user |
+| `open_tab_tool_required` | ask-on-open is on and a script or `browser_tabs new` tried to open a tab | open it with `browser_open_tab`, then pass its `tabId` into the script |
+| `paused_by_user` | the user turned on Pause in the Kitsune popup; nothing ran | tell the user and wait; do not retry |
 
 After a browser restart, ids get reused. Re-list before acting on an old id.
 
@@ -74,10 +77,10 @@ After a browser restart, ids get reused. Re-list before acting on an old id.
 
 ## Worked example: Amazon top reviews
 
-Run this in your own tab, in the space the user named:
+Open your tab first with `browser_open_tab({url: "https://www.amazon.com", reason: "Search Amazon for USB-C hub reviews", space: "Agents"})`, then pass its `tabId` into the script:
 
 ```python
-t = browser.new_tab("https://www.amazon.com", space="Agents")
+t = browser.tab(TAB_ID)
 t.fill("#twotabsearchtextbox", "usb-c hub"); t.press("Enter", "#twotabsearchtextbox")
 t.wait_for(target='[data-component-type="s-search-result"]')
 asins = {}
@@ -92,7 +95,7 @@ for asin, url in list(asins.items())[:3]:
 result = {"tab": t.id, "url": t.info()["url"], "found": len(asins), "reviews": out}
 ```
 
-For more than a handful of pages, open several tabs and use `browser.parallel([[{"action": "navigate", "url": u, "tabId": t.id}, {"action": "text", "tabId": t.id}], ...])`, with one sequence per tab.
+For more than a handful of pages, open several tabs (one `browser_open_tab` each) and use `browser.parallel([[{"action": "navigate", "url": u, "tabId": t.id}, {"action": "text", "tabId": t.id}], ...])`, with one sequence per tab.
 
 ## Do not
 

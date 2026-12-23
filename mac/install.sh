@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-brew install bat bottom micro ripgrep fd git-delta eza duf gdu mise gpg pass zoxide \
-	kubernetes-cli kubectx font-jetbrains-mono-nerd-font font-meslo-lg-nerd-font \
+brew install bat bottom micro ripgrep fd git-delta eza duf gdu mise gpg proton-pass-cli zoxide \
+	kubernetes-cli kubectx docker-credential-helper font-symbols-only-nerd-font \
 	fzf anomalyco/tap/opencode-v2
 brew install --cask scroll-reverser orbstack anomalyco/tap/spaceman anomalyco/tap/hex
 

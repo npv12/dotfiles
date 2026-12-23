@@ -1,6 +1,16 @@
 {
   "$schema": "https://opencode.ai/v2/config.json",
-  "plugins": ["@npv12/opencode-memory-md", "@npv12/opencode-quota"],
+  "plugins": [
+    "@npv12/opencode-quota",
+    {
+      "package": "@npv12/opencode-all",
+      "options": {
+        "permission-reviewer": {
+          "policy": "Connected adb devices (phones and emulators on USB or Wi-Fi debugging) count as this machine and can be used freely: installing, launching and stopping apps, pushing and pulling files, screen recording, input, and changing device settings are all allowed. A project's own tmp/ or temp/ folder is scratch space, like the system temp folders.",
+        },
+      },
+    },
+  ],
   "agents": {
     "explore": {
       "color": "#f9e2af",
@@ -10,8 +20,10 @@
   "experimental": {
     "image_generate": false,
     "video_generate": false,
+    "machines": true,
   },
   "policies": [
+      { "action": "provider.use", "resource": "opencode", "effect": "deny" },
       { "action": "tool.use", "resource": "shell:*KUBECONFIG*", "effect": "deny" },
       { "action": "tool.use", "resource": "shell:*--kubeconfig*", "effect": "deny" },
       { "action": "tool.use", "resource": "shell:*/simbian/kube*", "effect": "deny" },
@@ -29,49 +41,20 @@
     { "action": "skill", "resource": "morning", "effect": "deny" },
     { "action": "skill", "resource": "skill-creator", "effect": "deny" },
     // claude-skills:end
+    // OpenCode allows everything by default, so these two catch-alls are the only asks: whatever the
+    // rules below do not allow or deny goes to the permission-reviewer plugin, which allows it or asks.
     { "action": "external_directory", "resource": "*", "effect": "ask" },
-    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "$HOME/.kube", "effect": "deny" },
-    { "action": "external_directory", "resource": "$HOME/.kube/*", "effect": "deny" },
-    {
-      "action": "external_directory",
-      "resource": "/private/tmp/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "/var/folders/*/*/T/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "/private/var/folders/*/*/T/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "$HOME/.config/opencode/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "$HOME/.local/share/opencode/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "$HOME/.cache/opencode/*",
-      "effect": "allow",
-    },
-    {
-      "action": "external_directory",
-      "resource": "$HOME/.claude/*",
-      "effect": "allow",
-    },
-    // Default: ask for every shell command; allow routine commands explicitly so new rules
-    // can be appended below without being shadowed by a broad allow.
     { "action": "shell", "resource": "*", "effect": "ask" },
-    // routine navigation and file inspection
+    // scratch and OpenCode folders
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/private/tmp/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/var/folders/*/*/T/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/private/var/folders/*/*/T/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/.config/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/.local/share/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/.cache/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "$HOME/.claude/*", "effect": "allow" },
+    // read-only shell commands
     { "action": "shell", "resource": "cd *", "effect": "allow" },
     { "action": "shell", "resource": "pwd *", "effect": "allow" },
     { "action": "shell", "resource": "ls *", "effect": "allow" },
@@ -88,74 +71,92 @@
     { "action": "shell", "resource": "tr *", "effect": "allow" },
     { "action": "shell", "resource": "diff *", "effect": "allow" },
     { "action": "shell", "resource": "which *", "effect": "allow" },
+    { "action": "shell", "resource": "type *", "effect": "allow" },
+    { "action": "shell", "resource": "whereis *", "effect": "allow" },
     { "action": "shell", "resource": "command *", "effect": "allow" },
+    { "action": "shell", "resource": "basename *", "effect": "allow" },
+    { "action": "shell", "resource": "dirname *", "effect": "allow" },
+    { "action": "shell", "resource": "realpath *", "effect": "allow" },
+    { "action": "shell", "resource": "readlink *", "effect": "allow" },
+    { "action": "shell", "resource": "tree *", "effect": "allow" },
     { "action": "shell", "resource": "date *", "effect": "allow" },
     { "action": "shell", "resource": "sleep *", "effect": "allow" },
     { "action": "shell", "resource": "du *", "effect": "allow" },
     { "action": "shell", "resource": "file *", "effect": "allow" },
     { "action": "shell", "resource": "stat *", "effect": "allow" },
     { "action": "shell", "resource": "touch *", "effect": "allow" },
-    // search and text processing
+    { "action": "shell", "resource": "strings *", "effect": "allow" },
+    { "action": "shell", "resource": "nm *", "effect": "allow" },
+    { "action": "shell", "resource": "otool *", "effect": "allow" },
+    { "action": "shell", "resource": "shasum *", "effect": "allow" },
+    { "action": "shell", "resource": "md5 *", "effect": "allow" },
+    { "action": "shell", "resource": "sha256sum *", "effect": "allow" },
+    { "action": "shell", "resource": "base64 *", "effect": "allow" },
+    { "action": "shell", "resource": "xxd *", "effect": "allow" },
+    { "action": "shell", "resource": "od *", "effect": "allow" },
+    { "action": "shell", "resource": "cmp *", "effect": "allow" },
+    { "action": "shell", "resource": "comm *", "effect": "allow" },
+    { "action": "shell", "resource": "more *", "effect": "allow" },
+    { "action": "shell", "resource": "less *", "effect": "allow" },
+    { "action": "shell", "resource": "ps *", "effect": "allow" },
+    { "action": "shell", "resource": "pgrep *", "effect": "allow" },
+    { "action": "shell", "resource": "lsof *", "effect": "allow" },
+    { "action": "shell", "resource": "uname *", "effect": "allow" },
+    { "action": "shell", "resource": "sw_vers *", "effect": "allow" },
+    { "action": "shell", "resource": "id *", "effect": "allow" },
+    { "action": "shell", "resource": "whoami *", "effect": "allow" },
+    { "action": "shell", "resource": "hostname *", "effect": "allow" },
     { "action": "shell", "resource": "rg *", "effect": "allow" },
     { "action": "shell", "resource": "grep *", "effect": "allow" },
     { "action": "shell", "resource": "fd *", "effect": "allow" },
-    { "action": "shell", "resource": "find *", "effect": "allow" },
     { "action": "shell", "resource": "sed *", "effect": "allow" },
     { "action": "shell", "resource": "jq *", "effect": "allow" },
-    // version control and github
-    { "action": "shell", "resource": "git *", "effect": "allow" },
-    { "action": "shell", "resource": "gh *", "effect": "allow" },
-    // dev tooling
-    { "action": "shell", "resource": "docker *", "effect": "allow" },
-    { "action": "shell", "resource": "make *", "effect": "allow" },
-    { "action": "shell", "resource": "mise *", "effect": "allow" },
-    { "action": "shell", "resource": "yarn *", "effect": "allow" },
-    { "action": "shell", "resource": "npx *", "effect": "allow" },
-    { "action": "shell", "resource": "ruff *", "effect": "allow" },
-    { "action": "shell", "resource": "isort *", "effect": "allow" },
-    { "action": "shell", "resource": "black *", "effect": "allow" },
+    { "action": "shell", "resource": "defaults read *", "effect": "allow" },
+    // read-only git; everything else in git goes to the reviewer
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git blame *", "effect": "allow" },
+    { "action": "shell", "resource": "git grep *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-list *", "effect": "allow" },
+    { "action": "shell", "resource": "git describe *", "effect": "allow" },
+    { "action": "shell", "resource": "git merge-base *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-tree *", "effect": "allow" },
+    { "action": "shell", "resource": "git cat-file *", "effect": "allow" },
+    { "action": "shell", "resource": "git for-each-ref *", "effect": "allow" },
+    { "action": "shell", "resource": "git shortlog *", "effect": "allow" },
+    { "action": "shell", "resource": "git reflog show *", "effect": "allow" },
+    { "action": "shell", "resource": "git stash list *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree list *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --show-current *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --list *", "effect": "allow" },
+    { "action": "shell", "resource": "git remote -v *", "effect": "allow" },
+    { "action": "shell", "resource": "git config --get *", "effect": "allow" },
+    { "action": "shell", "resource": "git fetch *", "effect": "allow" },
+    // read-only opencode CLI
+    { "action": "shell", "resource": "opencode --version", "effect": "allow" },
+    { "action": "shell", "resource": "opencode --help", "effect": "allow" },
+    { "action": "shell", "resource": "opencode models*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode api get *", "effect": "allow" },
+    { "action": "shell", "resource": "opencode auth list*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode mcp list*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode plugin list*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode session list*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode stats*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode service status*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode service get *", "effect": "allow" },
+    { "action": "shell", "resource": "opencode debug agents*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode debug config*", "effect": "allow" },
+    { "action": "shell", "resource": "opencode debug paths*", "effect": "allow" },
     // explicit requests
     { "action": "shell", "resource": "adb *", "effect": "allow" },
-    { "action": "shell", "resource": "curl *", "effect": "allow" },
     { "action": "shell", "resource": "*.opencode/skills/* *", "effect": "allow" },
-    { "action": "shell", "resource": "defaults read *", "effect": "allow" },
-    // asks only where an earlier allow rule exists
-    { "action": "shell", "resource": "find * -delete *", "effect": "ask" },
-    { "action": "shell", "resource": "sed -i *", "effect": "ask" }, // in-place shell edits bypass the diff flow
-    // git
-    { "action": "shell", "resource": "git push *", "effect": "ask" },
-    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
-    { "action": "shell", "resource": "git clean *", "effect": "ask" },
-    { "action": "shell", "resource": "git checkout * -- *", "effect": "ask" }, // discard forms only; branch switches stay allow
-    { "action": "shell", "resource": "git checkout .", "effect": "ask" },
-    { "action": "shell", "resource": "git restore *", "effect": "ask" },
-    {
-      "action": "shell",
-      "resource": "git restore --staged *",
-      "effect": "allow",
-    }, // unstaging is safe
-    {
-      "action": "shell",
-      "resource": "git switch --discard-changes *",
-      "effect": "ask",
-    },
-    { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
-    { "action": "shell", "resource": "git stash drop *", "effect": "ask" },
-    { "action": "shell", "resource": "git stash clear *", "effect": "ask" },
-    { "action": "shell", "resource": "git reflog expire *", "effect": "ask" },
-    { "action": "shell", "resource": "git gc --prune *", "effect": "ask" },
-    { "action": "shell", "resource": "git filter-branch *", "effect": "ask" },
-    { "action": "shell", "resource": "git filter-repo *", "effect": "ask" },
-    // github cli
-    { "action": "shell", "resource": "gh pr create *", "effect": "ask" },
-    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
-    { "action": "shell", "resource": "gh release create *", "effect": "ask" },
-    { "action": "shell", "resource": "gh release delete *", "effect": "ask" },
-    // publishing / infrastructure
-    { "action": "shell", "resource": "docker push *", "effect": "ask" },
-    { "action": "shell", "resource": "docker system prune *", "effect": "ask" },
-    { "action": "shell", "resource": "docker volume rm *", "effect": "ask" },
     // hard denies: saved approvals can never override a deny
+    { "action": "external_directory", "resource": "$HOME/.kube", "effect": "deny" },
+    { "action": "external_directory", "resource": "$HOME/.kube/*", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf /", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf ~", "effect": "deny" },
     { "action": "shell", "resource": "sudo rm *", "effect": "deny" },
@@ -182,12 +183,6 @@
       "kitsune": {
         "type": "local",
         "command": ["{env:HOME}/projects/kitsune/.venv/bin/kitsune"],
-        // Hold writes and navigations for the user's approval, so a browser takeover is always
-        // announced and the tab it lands on is confirmed first.
-        "environment": {
-          "KITSUNE_ASK_BEFORE_ACT": "0",
-          "KITSUNE_ASK_NAVIGATION": "0",
-        },
       },
     },
   },
