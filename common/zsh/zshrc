@@ -63,7 +63,7 @@ zstyle ':completion:*' ignored-patterns \
 
 
 # Clone additional Git repositories from GitHub.
-z4h install romkatv/zsh-defer hlissner/zsh-autopair bigH/git-fuzzy MichaelAquilina/zsh-you-should-use npv12/zsh-ai-cmd || return
+z4h install romkatv/zsh-defer hlissner/zsh-autopair bigH/git-fuzzy MichaelAquilina/zsh-you-should-use || return
 
 function zsh_add_file() {
     local filename=$(echo "$1" | sed 's/\(.*\)\..*/\1/') # Strip out any extension
@@ -142,7 +142,8 @@ z4h init || return
 # Additional repos
 z4h load romkatv/zsh-defer
 zsh_defer_add 'z4h load hlissner/zsh-autopair bigH/git-fuzzy'
-z4h load npv12/zsh-ai-cmd
+# Vendored fork, formerly npv12/zsh-ai-cmd.
+z4h source "$ZSH_DIR/plugins/zsh-ai-cmd/zsh-ai-cmd.plugin.zsh"
 
 # Define key bindings.
 z4h bindkey z4h-clear-screen-soft-bottom Ctrl+L
