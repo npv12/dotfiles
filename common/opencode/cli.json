@@ -30,8 +30,8 @@
     "acceleration": true
   },
   "attention": {
-    "sound": true,
-    "notifications": true
+    "sound": false,
+    "notifications": false
   },
   "terminal": {
     "copy": "manual"
@@ -40,5 +40,8 @@
     "prompt.stash": "<leader>p",
     "prompt.stash.pop": "<leader>o",
     "prompt.stash.list": "<leader>i"
+  },
+  "experimental": {
+    "terminal-results": true
   }
 }

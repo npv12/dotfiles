@@ -12,7 +12,7 @@ This copy lives in dotfiles at `common/zsh/config/plugins/zsh-ai-cmd` and is loa
 | ------------ | --------------------- | -------------------- | ----------------------------------- |
 | OpenAI       | `openai` (default)    | `OPENAI_API_KEY`     | `gpt-5.4-nano`                      |
 | OpenRouter   | `openrouter`          | `OPENROUTER_API_KEY` | `nvidia/nemotron-3.5-super-vl:free` |
-| OpenCode Go  | `opencode`            | `OPENCODE_API_KEY`   | `deepseek-v4.1-flash`               |
+| OpenCode Go  | `opencode`            | `OPENCODE_API_KEY`   | `hy4-flash`                         |
 
 ```sh
 source ~/dotfiles/common/zsh/config/plugins/zsh-ai-cmd/zsh-ai-cmd.plugin.zsh

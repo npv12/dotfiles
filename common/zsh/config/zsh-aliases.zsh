@@ -70,3 +70,4 @@ fi
 
 # OpenCode Go
 alias oc="opencode"
+alias oc-sbx='OPENCODE_PASSWORD="$(pass opencode-tui-sandbox)" opencode --server "$(pass opencode-tui-sandbox username)"'

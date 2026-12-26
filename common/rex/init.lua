@@ -54,6 +54,7 @@ local settings = {
 	["interface.tabs.color"] = "never",
 	["interface.active_panes.active_border"] = true,
 	["interface.active_panes.active_border_opacity"] = 0.652780330882353,
+	["notifications.activity.system_notifications"] = true,
 	["themes.dark.palette"] = "catppuccin-mocha",
 	["themes.light.palette"] = "catppuccin-latte",
 	["developer.mode.enabled"] = true,

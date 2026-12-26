@@ -11,7 +11,7 @@ typeset -gA _ZSH_AI_CMD_PROVIDER_URL=(
 typeset -gA _ZSH_AI_CMD_PROVIDER_MODEL=(
   openai     'gpt-5.4-nano'
   openrouter 'nvidia/nemotron-3.5-super-vl:free'
-  opencode   'deepseek-v4.1-flash'
+  opencode   'hy4-flash'
 )
 
 typeset -gA _ZSH_AI_CMD_PROVIDER_KEY_URL=(
@@ -61,6 +61,9 @@ _zsh_ai_cmd_request() {
   # OpenAI rejects max_tokens on reasoning models
   local tokens_field=max_tokens
   [[ $provider == openai ]] && tokens_field=max_completion_tokens
+  # Hy4 thinks by default: 15s+ per command, and it can use up max_tokens before answering
+  local effort=''
+  [[ $model == hy4* ]] && effort=none
 
   local payload
   payload=$(command jq -nc \
@@ -69,12 +72,14 @@ _zsh_ai_cmd_request() {
     --arg user "$user" \
     --arg format "$format" \
     --arg tokens_field "$tokens_field" \
+    --arg effort "$effort" \
     --argjson schema "$_ZSH_AI_CMD_SCHEMA" \
     '{
       model: $model,
       messages: [{role: "system", content: $system}, {role: "user", content: $user}]
     }
     + {($tokens_field): 4096}
+    + if $effort != "" then {reasoning_effort: $effort} else {} end
     + if $format == "schema" then
         {response_format: {type: "json_schema", json_schema: {name: "shell_command", schema: $schema, strict: true}}}
       elif $format == "json" then

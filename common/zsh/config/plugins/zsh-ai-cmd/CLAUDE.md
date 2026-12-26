@@ -20,7 +20,7 @@ Only OpenAI-compatible Chat Completions APIs. Set with `ZSH_AI_CMD_PROVIDER` (de
 | ----------- | ------------ | ----------------------------------- | -------------------- |
 | OpenAI      | `openai`     | `gpt-5.4-nano`                      | `OPENAI_API_KEY`     |
 | OpenRouter  | `openrouter` | `nvidia/nemotron-3.5-super-vl:free` | `OPENROUTER_API_KEY` |
-| OpenCode Go | `opencode`   | `deepseek-v4.1-flash`               | `OPENCODE_API_KEY`   |
+| OpenCode Go | `opencode`   | `hy4-flash`                         | `OPENCODE_API_KEY`   |
 
 `ZSH_AI_CMD_MODEL` and `ZSH_AI_CMD_BASE_URL` override the model and URL for whichever provider is active.
 

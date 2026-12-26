@@ -1,8 +1,11 @@
 version = 1
 
 [labs]
+command_tab = true
 float_follows_display = true
+focus_border = true
 menu_bar_icon_style = true
+swipe_scrub = true
 swipe_switch = true
 
 [[rules]]
