@@ -39,7 +39,6 @@ declare -a links=(
 # --- Define conditional links (based on command existence) ---
 # Format: "command;source;destination"
 declare -a conditional_links=(
-	"nvim;$COMMON_DIR/nvim;$CONFIG_DIR/nvim"
 	"bat;$COMMON_DIR/bat;$CONFIG_DIR/bat"
 	"btop;$COMMON_DIR/btop;$CONFIG_DIR/btop"
 	"micro;$COMMON_DIR/micro;$CONFIG_DIR/micro"

@@ -29,6 +29,3 @@ paru -S noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra ttf-dejavu \
 
 # Change default shell to zsh
 chsh -s "$(which zsh)"
-
-# Change default editor to nvim
-export EDITOR=nvim
