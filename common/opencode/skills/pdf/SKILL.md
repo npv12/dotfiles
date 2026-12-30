@@ -1,6 +1,6 @@
 ---
 name: pdf
-description: Use whenever a .pdf file or PDF output is involved.
+description: PDF (.pdf) files only.
 license: Complete terms in LICENSE.txt
 ---
 

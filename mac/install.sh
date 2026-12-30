@@ -7,3 +7,6 @@ brew install --cask scroll-reverser orbstack anomalyco/tap/spaceman anomalyco/ta
 
 # Make it linux initiative
 brew install bash # Default bash is old
+
+# Install host-owned opencode-box launchers and runtime templates
+bash "$HOME/dotfiles/mac/opencode-box/install-host.sh"

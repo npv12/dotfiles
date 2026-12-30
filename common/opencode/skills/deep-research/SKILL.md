@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: Use when a question needs research across multiple sources, comparing options or alternatives, or a synthesized narrative report.
+description: Multi-source deep research when explicitly requested.
 ---
 
 # Coordinating Deep Research

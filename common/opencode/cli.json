@@ -1,7 +1,10 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "plugins": [
-    "-opencode.sidebar.context"
+    "-opencode.sidebar.context",
+    "-opencode.btw",
+    "@npv12/opencode-quota",
+    "@npv12/opencode-all"
   ],
   "theme": {
     "name": "catppuccin-mocha-peach"

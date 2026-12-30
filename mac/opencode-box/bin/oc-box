@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Host launcher for sandboxed OpenCode running inside opencode-workspace.
+# - Pass `--host` as the first argument to bypass Docker and run native host OpenCode.
+# - Verifies CWD is inside an approved container mount using isolated Python (-I).
+# - Fetches OPENCODE_PASSWORD directly from Proton Pass (never stored on host disk).
+# - Connects native macOS `opencode` TUI/CLI to http://127.0.0.1:4096.
+set -euo pipefail
+
+CONTEXT="orbstack"
+CONFIG_DIR="${HOME}/.cache/opencode-box/runtime"
+COMPOSE_FILE="${CONFIG_DIR}/compose.yml"
+COMPOSE_LOCAL_FILE="${CONFIG_DIR}/compose.local.yml"
+PASS_SERVER_URI="pass://Development/opencode-box-server/password"
+
+HOST_OPENCODE=""
+for c in /opt/homebrew/bin/opencode /usr/local/bin/opencode; do
+  [ -x "$c" ] && { HOST_OPENCODE="$c"; break; }
+done
+if [ -z "$HOST_OPENCODE" ]; then
+  while IFS= read -r c; do
+    [ -n "$c" ] && [ -x "$c" ] || continue
+    case "$c" in
+      "${HOME}/.local/bin/"*) continue ;;
+    esac
+    HOST_OPENCODE="$c"
+    break
+  done < <(type -aP opencode 2>/dev/null || true)
+fi
+[ -n "$HOST_OPENCODE" ] || { echo "[oc-box] Error: opencode CLI not found on host." >&2; exit 1; }
+
+# Escape hatch: `oc --host ...` or `opencode --host ...` runs native host OpenCode.
+if [ "${1:-}" = "--host" ]; then
+  shift
+  exec "$HOST_OPENCODE" "$@"
+fi
+
+DOCKER_BIN=""
+for c in /opt/homebrew/bin/docker /usr/local/bin/docker "$(type -P docker 2>/dev/null || true)"; do
+  [ -n "$c" ] && [ -x "$c" ] && { DOCKER_BIN="$c"; break; }
+done
+[ -n "$DOCKER_BIN" ] || { echo "[oc-box] Error: docker CLI not found." >&2; exit 1; }
+
+PYTHON_BIN="/usr/bin/python3"
+[ -x "$PYTHON_BIN" ] || PYTHON_BIN="$(type -P python3 2>/dev/null || true)"
+
+dk() { "$DOCKER_BIN" --context "$CONTEXT" "$@"; }
+
+if [ "$(dk inspect --format '{{.State.Running}}' opencode-workspace 2>/dev/null || echo false)" != "true" ] || \
+   [ "$(dk inspect --format '{{.State.Running}}' opencode-egress-proxy 2>/dev/null || echo false)" != "true" ]; then
+  echo "[oc-box] opencode-box is not running. Start it with: opencode-box start" >&2
+  exit 1
+fi
+
+# Verify CWD is inside an approved mount and NOT a forbidden host root (isolated Python -I).
+cwd="$("$PYTHON_BIN" -I -c 'import os; print(os.path.realpath(os.getcwd()))')"
+"$PYTHON_BIN" -I - "$cwd" "$HOME" "$COMPOSE_FILE" "$COMPOSE_LOCAL_FILE" <<'PY'
+import os, re, sys
+from pathlib import Path
+
+cwd = Path(sys.argv[1]).resolve()
+home = Path(sys.argv[2]).resolve()
+compose_files = [Path(p) for p in sys.argv[3:] if Path(p).exists()]
+
+forbidden = {
+    home,
+    home / ".ssh",
+    home / ".gnupg",
+    home / ".aws",
+    home / ".kube",
+    home / ".config",
+    home / ".config" / "opencode",
+    home / ".local",
+    home / ".local" / "share" / "opencode",
+    home / ".cache",
+    home / ".cache" / "opencode-box",
+    home / ".cache" / "opencode-box" / "runtime",
+    Path("/"),
+    Path("/tmp"),
+    Path("/private/tmp"),
+}
+if cwd in forbidden:
+    raise SystemExit(f"[oc-box] Refused: {cwd} is a forbidden host root. cd into a mounted project or use 'oc --host' for host OpenCode.")
+
+approved = []
+pat = re.compile(r"^\s*-\s+([^:\s]+):([^:\s]+)(?::(rw|ro))?\s*$")
+for cf in compose_files:
+    for line in cf.read_text(encoding="utf-8").splitlines():
+        m = pat.match(line)
+        if not m:
+            continue
+        src = m.group(1).replace("${HOME}", str(home)).replace("$HOME", str(home))
+        dst = m.group(2).replace("${HOME}", str(home)).replace("$HOME", str(home))
+        if src.startswith("/") and src == dst:
+            approved.append(Path(src).resolve())
+
+if not any(cwd == a or a in cwd.parents for a in approved):
+    raise SystemExit(
+        f"[oc-box] Refused: {cwd} is not mounted inside opencode-workspace.\n"
+        f"[oc-box] Add it to Proton Pass 'Development/opencode-box-config' under [mounts] and run 'opencode-box sync && opencode-box update', or use 'oc --host' for host OpenCode."
+    )
+PY
+
+# Fetch OPENCODE_PASSWORD directly from Proton Pass (never stored on host disk).
+if ! pass-cli info >/dev/null 2>&1; then
+  pat="$(security find-generic-password -a "$USER" -s "proton-pass-pat" -w 2>/dev/null || true)"
+  [ -n "$pat" ] || { echo "[oc-box] Error: pass-cli not authenticated." >&2; exit 1; }
+  PROTON_PASS_PERSONAL_ACCESS_TOKEN="$pat" pass-cli login >/dev/null 2>&1
+  unset pat
+fi
+oc_pw="$(pass-cli item view "$PASS_SERVER_URI" 2>/dev/null || true)"
+[ -n "$oc_pw" ] || { echo "[oc-box] Error: could not read ${PASS_SERVER_URI} from Proton Pass." >&2; exit 1; }
+
+SERVER_URL="http://127.0.0.1:4096"
+case "${1:-}" in
+  run|models|session|stats|auth|mcp|plugin|api|debug|pair|agent|agents)
+    sub="$1"; shift
+    OPENCODE_PASSWORD="$oc_pw" exec "$HOST_OPENCODE" "$sub" --server "$SERVER_URL" "$@"
+    ;;
+  "")
+    OPENCODE_PASSWORD="$oc_pw" exec "$HOST_OPENCODE" --server "$SERVER_URL" "$cwd"
+    ;;
+  -*)
+    OPENCODE_PASSWORD="$oc_pw" exec "$HOST_OPENCODE" --server "$SERVER_URL" "$@"
+    ;;
+  *)
+    OPENCODE_PASSWORD="$oc_pw" exec "$HOST_OPENCODE" --server "$SERVER_URL" "$@"
+    ;;
+esac

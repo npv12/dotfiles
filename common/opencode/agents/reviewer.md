@@ -5,7 +5,23 @@ description: >
   correctness, implementation fit, missed reuse, unneeded code, and scope
   drift. Finds problems and names the smallest fix; never edits code.
 mode: subagent
-model: claude-agent/fable
+model: openai/gpt-6.3-astra#low
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: write
+    resource: "*"
+    effect: deny
+  - action: websearch
+    resource: "*"
+    effect: deny
+  - action: webfetch
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: code-review
+    effect: allow
 ---
 
 # Reviewer

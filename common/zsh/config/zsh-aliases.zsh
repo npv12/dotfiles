@@ -68,6 +68,8 @@ if command -v podman &> /dev/null; then
     alias docker=podman
 fi
 
-# OpenCode Go
-alias oc="opencode"
-alias oc-sbx='OPENCODE_PASSWORD="$(pass opencode-tui-sandbox)" opencode --server "$(pass opencode-tui-sandbox username)"'
+# OpenCode (oc & opencode = local OrbStack sandbox by default; pass --host for native host)
+alias oc="$HOME/.local/bin/oc-box"
+alias opencode="$HOME/.local/bin/oc-box"
+alias oc-box="$HOME/.local/bin/oc-box"
+alias oc-sbx='OPENCODE_PASSWORD="$(pass opencode-tui-sandbox)" $HOME/.local/bin/oc-box --host --server "$(pass opencode-tui-sandbox username)"'

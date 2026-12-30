@@ -1,6 +1,6 @@
 ---
 name: design
-description: "Use for any visual or UI design work on a frontend interface."
+description: "Frontend UI design when explicitly requested."
 ---
 
 # Design

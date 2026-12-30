@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Use when reviewing a diff, plan, or PR, and before reporting your own work as done."
+description: "Use in the reviewer subagent when explicitly reviewing a diff, plan, or PR. Do not load in the primary agent during routine implementation."
 ---
 
 # Code review

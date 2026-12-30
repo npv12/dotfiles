@@ -1,0 +1,933 @@
+#!/usr/bin/env bash
+# Hardened OrbStack lifecycle CLI for opencode-workspace + opencode-egress-proxy.
+# ZERO secrets are stored on host disk: all secrets are resolved directly from
+# Proton Pass into process memory only for the `docker compose` invocation.
+set -euo pipefail
+
+CONTEXT="orbstack"
+DOTFILES="${HOME}/dotfiles"
+SRC_DIR="${DOTFILES}/mac/opencode-box"
+CACHE_DIR="${HOME}/.cache/opencode-box"
+CONFIG_DIR="${CACHE_DIR}/runtime"
+EXCHANGE_DIR="${CACHE_DIR}/exchange"
+REMOTE_BIND_FILE="${CONFIG_DIR}/remote-bind.env"
+REBUILD_MARKER="${CONFIG_DIR}/.rebuild-required"
+SCREENSHOTS_DIR="${HOME}/projects/screenshots"
+BACKUP_ROOT="${HOME}/.local/share/opencode-box-backups"
+COMPOSE_FILE="${CONFIG_DIR}/compose.yml"
+COMPOSE_LOCAL_FILE="${CONFIG_DIR}/compose.local.yml"
+ALLOWLIST="${CONFIG_DIR}/egress-allowlist.txt"
+ALLOWLIST_BASE="${CONFIG_DIR}/egress-allowlist.base.txt"
+SERVICES_CONF="${CONFIG_DIR}/services.conf"
+SECRETS_CONF="${CONFIG_DIR}/secrets.conf"
+GIT_IDENTITIES_CONF="${CONFIG_DIR}/git-identities.conf"
+PASS_VAULT="Development"
+PASS_CONFIG_PRIMARY="pass://${PASS_VAULT}/opencode-box-config/note"
+PASS_CONFIG_FALLBACK="pass://${PASS_VAULT}/pi-box-config/note"
+PASS_SERVER_ITEM="opencode-box-server"
+
+DOCKER_BIN=""
+for c in /opt/homebrew/bin/docker /usr/local/bin/docker "$(type -P docker 2>/dev/null || true)"; do
+  [ -n "$c" ] && [ -x "$c" ] && { DOCKER_BIN="$c"; break; }
+done
+
+PYTHON_BIN="/usr/bin/python3"
+[ -x "$PYTHON_BIN" ] || PYTHON_BIN="$(type -P python3 2>/dev/null || true)"
+
+dk() { "$DOCKER_BIN" --context "$CONTEXT" "$@"; }
+
+detect_meshnet_ip() {
+  ifconfig 2>/dev/null | awk '
+    /^utun[0-9]+:/ { in_utun=1; next }
+    /^[a-z0-9]+:/ { in_utun=0; next }
+    in_utun && $1 == "inet" {
+      split($2, o, ".")
+      if (o[1] == 100 && o[2] >= 64 && o[2] <= 127) { print $2; exit }
+    }
+  '
+}
+
+resolve_remote_bind_ip() {
+  local ip="127.0.0.1"
+  if [ -f "$REMOTE_BIND_FILE" ]; then
+    local saved
+    saved="$(awk -F= '$1 == "OPENCODE_BOX_REMOTE_BIND_IP" {print $2; exit}' "$REMOTE_BIND_FILE" 2>/dev/null | tr -d '\r\n')"
+    if [ -n "$saved" ] && [ "$saved" != "127.0.0.1" ] && ifconfig 2>/dev/null | grep -Fq "inet ${saved} "; then
+      ip="$saved"
+    fi
+  fi
+  printf '%s' "$ip"
+}
+
+require_engine() {
+  [ -n "$DOCKER_BIN" ] || { echo "[opencode-box] Error: docker CLI not found." >&2; exit 1; }
+  dk info >/dev/null 2>&1 || { echo "[opencode-box] Error: Cannot reach Docker on context '${CONTEXT}'." >&2; exit 1; }
+}
+
+ensure_pass_cli() {
+  command -v pass-cli >/dev/null 2>&1 || { echo "[opencode-box] Error: pass-cli not found (install proton-pass-cli)." >&2; exit 1; }
+  if ! pass-cli info >/dev/null 2>&1; then
+    local pat=""
+    pat="$(security find-generic-password -a "$USER" -s "proton-pass-pat" -w 2>/dev/null || true)"
+    [ -n "$pat" ] || { echo "[opencode-box] Error: pass-cli not logged in and no proton-pass-pat in Keychain." >&2; exit 1; }
+    PROTON_PASS_PERSONAL_ACCESS_TOKEN="$pat" pass-cli login >/dev/null 2>&1
+    unset pat
+  fi
+}
+
+read_config_note() {
+  local note=""
+  if note="$(pass-cli item view "$PASS_CONFIG_PRIMARY" 2>/dev/null)" && [ -n "$note" ]; then
+    printf '%s' "$note"
+    return 0
+  fi
+  if note="$(pass-cli item view "$PASS_CONFIG_FALLBACK" 2>/dev/null)" && [ -n "$note" ]; then
+    printf '%s' "$note"
+    return 0
+  fi
+  return 1
+}
+
+# Resolves secrets ONLY into current shell process environment (never written to host disk).
+# Also ensures Development/opencode-box-server exists in Proton Pass.
+load_pass_secrets_into_env() {
+  ensure_pass_cli
+
+  # Ensure server password exists in Proton Pass (never persisted on host disk).
+  local oc_pw=""
+  if ! oc_pw="$(pass-cli item view "pass://${PASS_VAULT}/${PASS_SERVER_ITEM}/password" 2>/dev/null)" || [ -z "$oc_pw" ]; then
+    echo "[opencode-box] Creating '${PASS_VAULT}/${PASS_SERVER_ITEM}' password in Proton Pass..." >&2
+    oc_pw="$("$PYTHON_BIN" -I -c 'import secrets; print(secrets.token_urlsafe(32))')"
+    pass-cli item create login \
+      --vault-name "$PASS_VAULT" \
+      --title "$PASS_SERVER_ITEM" \
+      --username "opencode-box" \
+      --password "$oc_pw" >/dev/null
+  fi
+  export OPENCODE_PASSWORD="$oc_pw"
+  unset oc_pw
+
+  local note_content=""
+  note_content="$(read_config_note 2>/dev/null || true)"
+
+  local -a specs=()
+  if [ -f "$SECRETS_CONF" ]; then
+    while IFS= read -r raw_line || [ -n "$raw_line" ]; do
+      local cleaned="${raw_line%%#*}"
+      cleaned="$(printf '%s' "$cleaned" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+      [ -n "$cleaned" ] && specs+=("$cleaned")
+    done < "$SECRETS_CONF"
+  fi
+
+  local section=""
+  while IFS= read -r raw_line || [ -n "$raw_line" ]; do
+    local line="${raw_line%%#*}"
+    line="$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    [ -z "$line" ] && continue
+    case "$line" in
+      \[*\]) section="${line#\[}"; section="${section%\]}"; continue ;;
+    esac
+    [ "$section" = "secrets" ] && specs+=("$line")
+  done <<<"$note_content"
+
+  local spec var item field norm uri val
+  for spec in "${specs[@]+"${specs[@]}"}"; do
+    var="" item="" field=""
+    read -r var item field <<<"$spec"
+    [ -n "$var" ] && [ -n "$item" ] || continue
+    [ "$var" = "OPENCODE_PASSWORD" ] && continue
+    case "$var" in
+      *[!A-Za-z0-9_]*) echo "[opencode-box] Skipping unsafe env var name: ${var}" >&2; continue ;;
+    esac
+    [ -n "$field" ] || field="password"
+    norm="${item//\//-}"
+    uri="pass://${PASS_VAULT}/${norm}/${field}"
+    val=""
+    if val="$(pass-cli item view "$uri" 2>/dev/null)" && [ -n "$val" ]; then
+      printf -v "$var" '%s' "$val"
+      export "${var}"
+    fi
+    unset val
+  done
+}
+
+dc() {
+  local -a files=(-f "$COMPOSE_FILE")
+  [ -f "$COMPOSE_LOCAL_FILE" ] && files+=(-f "$COMPOSE_LOCAL_FILE")
+  OPENCODE_BOX_REMOTE_BIND_IP="$(resolve_remote_bind_ip)" dk compose "${files[@]}" "$@"
+}
+
+dc_with_secrets() {
+  (
+    load_pass_secrets_into_env
+    dc "$@"
+  )
+}
+
+connect_one() {
+  local cname="$1"; shift
+  dk inspect "$cname" >/dev/null 2>&1 || return 1
+  [ "$(dk inspect --format '{{.State.Running}}' "$cname" 2>/dev/null)" = "true" ] || return 2
+  [ "$(dk inspect --format '{{if index .NetworkSettings.Networks "opencode-box-services"}}yes{{end}}' "$cname" 2>/dev/null)" = "yes" ] && return 0
+  local -a args=()
+  for a in "$@"; do [ -n "$a" ] && args+=(--alias "$a"); done
+  dk network connect "${args[@]}" opencode-box-services "$cname" >/dev/null
+}
+
+sync_services() {
+  local verbose="${1:-false}"
+  [ -f "$SERVICES_CONF" ] || return 0
+  dk network inspect opencode-box-services >/dev/null 2>&1 || return 0
+  while IFS= read -r line || [ -n "$line" ]; do
+    local cleaned="${line%%#*}"
+    cleaned="$(printf '%s' "$cleaned" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    [ -z "$cleaned" ] && continue
+    local -a parts=()
+    read -r -a parts <<<"$cleaned"
+    local rc=0
+    connect_one "${parts[0]}" "${parts[@]:1}" || rc=$?
+    if [ "$verbose" = "true" ]; then
+      case "$rc" in
+        0) echo "[opencode-box] Connected '${parts[0]}' on opencode-box-services" ;;
+        1) echo "[opencode-box] Skipping '${parts[0]}' (not found)" ;;
+        2) echo "[opencode-box] Skipping '${parts[0]}' (not running)" ;;
+      esac
+    fi
+  done < "$SERVICES_CONF"
+}
+
+cmd_build() {
+  require_engine
+  local staging
+  staging="$(mktemp -d "${TMPDIR:-/tmp}/opencode-box-build.XXXXXX")"
+  trap 'rm -rf "${staging:-}"' RETURN
+
+  mkdir -p "${staging}/staged-opencode"
+  cp "${SRC_DIR}/Dockerfile" "${SRC_DIR}/entrypoint.sh" "${staging}/"
+
+  # Copy common/opencode without dereferencing symlinks (prevents symlink escape during build).
+  (cd "${DOTFILES}/common/opencode" && tar \
+    --exclude='.DS_Store' --exclude='scripts' \
+    -cf - AGENTS.md cli.json agents commands skills themes) \
+    | tar -C "${staging}/staged-opencode" -xf -
+
+  # Generate sandboxed opencode.jsonc from tracked common/opencode/opencode.jsonc:
+  # - Container IS the sandbox: remove interactive `ask` catch-alls and permission-reviewer,
+  #   keep all hard `deny` rules and `full_codemode: true`.
+  # - Route Exa MCP through opencode-egress-proxy's credential broker (keyless inside workspace).
+  # - Wire Playwright MCP to the isolated on-demand opencode-browser sidecar over CDP.
+  "$PYTHON_BIN" -I - "${DOTFILES}/common/opencode/opencode.jsonc" "${staging}/staged-opencode/opencode.jsonc" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+raw = Path(sys.argv[1]).read_text(encoding="utf-8")
+# Strip // line comments outside strings and trailing commas for JSONC parsing
+out = []
+in_str = False
+esc = False
+i = 0
+n = len(raw)
+while i < n:
+    ch = raw[i]
+    if in_str:
+        out.append(ch)
+        if esc:
+            esc = False
+        elif ch == "\\":
+            esc = True
+        elif ch == '"':
+            in_str = False
+        i += 1
+    else:
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+        elif ch == "/" and i + 1 < n and raw[i + 1] == "/":
+            while i < n and raw[i] != "\n":
+                i += 1
+        else:
+            out.append(ch)
+            i += 1
+cleaned = re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+cfg = json.loads(cleaned)
+
+# Rewrite baked npm plugins to immutable local file:// paths (registry.npmjs.org stays blocked at runtime)
+# and disable permission-reviewer inside sandbox (memory-md stays enabled with FTS5).
+BAKED_PLUGINS = {
+    "@npv12/opencode-quota": "file:///opt/opencode-box/plugins/node_modules/@npv12/opencode-quota",
+    "@npv12/opencode-all": "file:///opt/opencode-box/plugins/node_modules/@npv12/opencode-all",
+}
+new_plugins = []
+for p in cfg.get("plugins", []):
+    if isinstance(p, str) and p in BAKED_PLUGINS:
+        p = BAKED_PLUGINS[p]
+    elif isinstance(p, dict):
+        pkg = p.get("package", "")
+        if pkg == "@npv12/opencode-all":
+            opts = dict(p.get("options") or {})
+            opts["permission-reviewer"] = False
+            p = {**p, "package": BAKED_PLUGINS[pkg], "options": opts}
+        elif pkg in BAKED_PLUGINS:
+            p = {**p, "package": BAKED_PLUGINS[pkg]}
+    new_plugins.append(p)
+cfg["plugins"] = new_plugins
+
+# Keep hard denies and skill denies; drop interactive `ask` catch-alls inside sandbox.
+cfg["permissions"] = [
+    r for r in cfg.get("permissions", [])
+    if r.get("effect") != "ask"
+]
+
+# Configure sandbox MCPs (brokered Exa, codemode Linear, isolated Playwright browser).
+servers = dict((cfg.get("mcp") or {}).get("servers") or {})
+if "linear" in servers:
+    servers["linear"]["codemode"] = True
+servers["exa"] = {
+    "type": "remote",
+    "url": "http://172.30.242.2:8080/exa/mcp",
+    "codemode": True,
+}
+servers["browser"] = {
+    "type": "local",
+    "command": ["playwright-mcp", "--cdp-endpoint", "http://172.30.242.4:9222", "--cdp-timeout", "10000"],
+    "codemode": True,
+}
+cfg["mcp"] = {**(cfg.get("mcp") or {}), "servers": servers}
+
+# Route Fireworks through opencode-egress-proxy broker (keyless inside workspace).
+providers = dict(cfg.get("providers") or {})
+providers["fireworks"] = {
+    "options": {
+        "baseURL": "http://172.30.242.2:8080/fireworks/v1",
+        "apiKey": "broker-injected",  # pragma: allowlist secret
+    }
+}
+cfg["providers"] = providers
+
+Path(sys.argv[2]).write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+PY
+
+  cp "${DOTFILES}/common/git/gitignore" "${staging}/staged-opencode/gitignore"
+  # Extract personal git user.name and user.email from tracked common/git/gitconfig (no GPG key).
+  "$PYTHON_BIN" -I - "${DOTFILES}/common/git/gitconfig" "${staging}/staged-opencode/git-user.conf" <<'PY'
+import configparser, sys
+from pathlib import Path
+
+cp = configparser.ConfigParser(interpolation=None)
+cp.read(sys.argv[1], encoding="utf-8")
+name = cp.get("user", "name", fallback="").strip()
+email = cp.get("user", "email", fallback="").strip()
+lines = []
+if name:
+    lines.append(f"name={name}")
+if email:
+    lines.append(f"email={email}")
+Path(sys.argv[2]).write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+PY
+
+  # Reject any symlinks inside staged-opencode before docker build
+  if find "${staging}/staged-opencode" -type l | grep -q .; then
+    echo "[opencode-box] Error: symlink detected in staged build context; aborting." >&2
+    exit 1
+  fi
+
+  echo "[opencode-box] Building opencode-box/egress-proxy:local..."
+  dk build -t opencode-box/egress-proxy:local "${SRC_DIR}/proxy"
+
+  echo "[opencode-box] Building opencode-box/workspace:local..."
+  dk build -t opencode-box/workspace:local "${staging}"
+
+  echo "[opencode-box] Building opencode-box/browser:local..."
+  dk build -t opencode-box/browser:local "${SRC_DIR}/browser"
+}
+
+cmd_start() {
+  require_engine
+  mkdir -p "$EXCHANGE_DIR" "$SCREENSHOTS_DIR"
+  chmod 0700 "$EXCHANGE_DIR"
+  local mem_dir="${HOME}/.config/opencode/memory"
+  if [ ! -f "${mem_dir}/.git/config" ]; then
+    mkdir -p "$mem_dir"
+    git -C "$mem_dir" init -q
+    mkdir -p "${mem_dir}/.git/hooks"
+  fi
+  [ -f "$COMPOSE_FILE" ] || { echo "[opencode-box] Error: ${COMPOSE_FILE} missing; run install-host.sh first." >&2; exit 1; }
+  dc_with_secrets up -d --no-build proxy workspace
+  sync_services false
+  wait_server_ready
+  local bind_ip
+  bind_ip="$(resolve_remote_bind_ip)"
+  echo "[opencode-box] Ready (server bound to ${bind_ip}:4096)."
+}
+
+wait_server_ready() {
+  local ok=false
+  for _ in $(seq 1 40); do
+    if dk exec opencode-egress-proxy wget -q -T 2 --spider --header="Host: 127.0.0.1:4096" http://127.0.0.1:4096/ >/dev/null 2>&1; then
+      ok=true; break
+    fi
+    # 401 Unauthorized from opencode serve also proves the server is up and enforcing auth!
+    local code
+    code="$(dk exec opencode-egress-proxy sh -lc 'wget -S -T 2 -O /dev/null --header="Host: 127.0.0.1:4096" http://127.0.0.1:4096/ 2>&1 | awk "/HTTP\//{print \$2; exit}"' 2>/dev/null || true)"
+    if [ "$code" = "200" ] || [ "$code" = "401" ] || [ "$code" = "302" ]; then
+      ok=true; break
+    fi
+    sleep 0.5
+  done
+  if [ "$ok" != "true" ]; then
+    echo "[opencode-box] Warning: opencode-workspace server did not answer yet; check 'opencode-box logs workspace'." >&2
+  fi
+}
+
+cmd_stop() {
+  require_engine
+  dc --profile browser stop browser workspace proxy
+}
+
+cmd_status() {
+  require_engine
+  dc --profile browser ps
+  echo ""
+  local bind_ip
+  bind_ip="$(resolve_remote_bind_ip)"
+  echo "Server bind:  ${bind_ip}:4096 (loopback + Meshnet via 'opencode-box remote start')"
+  echo "Exchange dir: ${EXCHANGE_DIR}"
+  echo "Secrets:      Proton Pass only (0 secret files on host disk)"
+}
+
+cmd_logs() {
+  require_engine
+  local svc="${1:-workspace}"
+  local lines="${2:-100}"
+  case "$svc" in
+    proxy|egress-proxy) dk logs --tail "$lines" opencode-egress-proxy ;;
+    workspace|opencode) dk logs --tail "$lines" opencode-workspace ;;
+    browser)            dk logs --tail "$lines" opencode-browser ;;
+    *)                  echo "Usage: opencode-box logs [workspace|proxy|browser] [lines]" >&2; exit 2 ;;
+  esac
+}
+
+cmd_shell() {
+  require_engine
+  local cwd="${PWD}"
+  if dk exec --user node opencode-workspace test -d "$cwd" 2>/dev/null; then
+    exec "$DOCKER_BIN" --context "$CONTEXT" exec -it --user node -w "$cwd" opencode-workspace /bin/bash
+  else
+    exec "$DOCKER_BIN" --context "$CONTEXT" exec -it --user node -w /home/node opencode-workspace /bin/bash
+  fi
+}
+
+cmd_auth_import() {
+  require_engine
+  command -v opencode >/dev/null 2>&1 || { echo "[opencode-box] Error: host opencode CLI not found." >&2; exit 1; }
+  echo "[opencode-box] Streaming credentials from host opencode directly into opencode-workspace..."
+  local pw
+  pw="$(
+    ensure_pass_cli
+    pass-cli item view "pass://${PASS_VAULT}/${PASS_SERVER_ITEM}/password"
+  )"
+  opencode auth export | dk exec -i -e "OPENCODE_PASSWORD=${pw}" opencode-workspace opencode auth import --server http://127.0.0.1:4096
+  unset pw
+  echo "[opencode-box] Imported credentials into opencode-workspace (stored inside Docker volume only)."
+}
+
+cmd_browser() {
+  require_engine
+  local sub="${1:-status}"
+  case "$sub" in
+    start|open)
+      if [ "$(dk inspect --format '{{.State.Running}}' opencode-egress-proxy 2>/dev/null || echo false)" != "true" ]; then
+        dc_with_secrets up -d --no-build proxy
+      fi
+      # Use --no-deps so Compose never recreates running proxy without its in-memory Proton Pass secrets.
+      dc --profile browser up -d --no-build --no-deps browser
+      sync_services false
+      local ok=false
+      for _ in $(seq 1 40); do
+        if curl -sf -m 2 http://127.0.0.1:6080/ >/dev/null 2>&1; then
+          ok=true; break
+        fi
+        sleep 0.5
+      done
+      if [ "$ok" = "true" ]; then
+        echo "[opencode-box] Isolated browser ready at http://127.0.0.1:6080 (CDP: http://172.30.242.4:9222)"
+        if [ "$sub" = "open" ]; then
+          open "http://127.0.0.1:6080/"
+        fi
+      else
+        echo "[opencode-box] Warning: browser did not respond on http://127.0.0.1:6080 yet." >&2
+      fi
+      ;;
+    stop)
+      dc --profile browser stop browser
+      echo "[opencode-box] Isolated browser stopped (0 MiB RAM; profile kept)."
+      ;;
+    reset)
+      dc --profile browser stop browser >/dev/null 2>&1 || true
+      dc --profile browser rm -f browser >/dev/null 2>&1 || true
+      dk volume rm -f opencode_box_browser_profile >/dev/null 2>&1 || true
+      echo "[opencode-box] Browser profile wiped."
+      ;;
+    status)
+      local st
+      st="$(dk inspect --format '{{.State.Status}}' opencode-browser 2>/dev/null || echo stopped)"
+      echo "opencode-browser: ${st}"
+      [ "$st" = "running" ] && dk stats --no-stream --format '  CPU={{.CPUPerc}} MEM={{.MemUsage}}' opencode-browser 2>/dev/null || true
+      ;;
+    logs)
+      dk logs --tail "${2:-100}" opencode-browser
+      ;;
+    *)
+      echo "Usage: opencode-box browser {start|open|stop|reset|status|logs [N]}" >&2
+      exit 2
+      ;;
+  esac
+}
+
+cmd_remote() {
+  require_engine
+  local sub="${1:-status}"
+  case "$sub" in
+    start)
+      local mode="${2:-}"
+      local bind_ip=""
+      if [ "$mode" = "--local" ]; then
+        bind_ip="127.0.0.1"
+      else
+        bind_ip="$(detect_meshnet_ip)"
+        if [ -z "$bind_ip" ]; then
+          echo "[opencode-box] Error: No NordVPN Meshnet IP (100.64.0.0/10 on utun*) detected." >&2
+          echo "[opencode-box] Enable Meshnet in NordVPN, or use 'opencode-box remote start --local'." >&2
+          exit 1
+        fi
+      fi
+      mkdir -p "$CONFIG_DIR"
+      umask 077
+      printf 'OPENCODE_BOX_REMOTE_BIND_IP=%s\n' "$bind_ip" > "$REMOTE_BIND_FILE"
+      dc_with_secrets up -d --no-build --force-recreate proxy
+      wait_server_ready
+      echo "[opencode-box] OpenCode server reachable at: http://${bind_ip}:4096"
+      echo "[opencode-box] Password item in Proton Pass: ${PASS_VAULT}/${PASS_SERVER_ITEM}"
+      ;;
+    stop)
+      rm -f "$REMOTE_BIND_FILE"
+      if [ "$(dk inspect --format '{{.State.Running}}' opencode-egress-proxy 2>/dev/null || echo false)" = "true" ]; then
+        dc_with_secrets up -d --no-build --force-recreate proxy
+      fi
+      echo "[opencode-box] Remote exposure disabled (server bound strictly to 127.0.0.1:4096)."
+      ;;
+    url)
+      local bind_ip
+      bind_ip="$(resolve_remote_bind_ip)"
+      echo "http://${bind_ip}:4096"
+      ;;
+    status)
+      local bind_ip mesh_ip
+      bind_ip="$(resolve_remote_bind_ip)"
+      mesh_ip="$(detect_meshnet_ip)"
+      echo "Server bind:  http://${bind_ip}:4096"
+      echo "Meshnet IP:   ${mesh_ip:-<not detected>}"
+      ;;
+    *)
+      echo "Usage: opencode-box remote {start [--local]|stop|status|url}" >&2
+      exit 2
+      ;;
+  esac
+}
+
+cmd_reload_egress() {
+  require_engine
+  [ -f "$ALLOWLIST" ] || { echo "[opencode-box] Error: ${ALLOWLIST} missing." >&2; exit 1; }
+  dk exec opencode-egress-proxy squid -k parse -f /etc/squid/squid.conf
+  dk exec opencode-egress-proxy squid -k reconfigure -f /etc/squid/squid.conf
+  echo "[opencode-box] Reloaded Squid allowlist."
+}
+
+cmd_sync() {
+  ensure_pass_cli
+  mkdir -p "$CONFIG_DIR" "$EXCHANGE_DIR" "$SCREENSHOTS_DIR"
+  chmod 0700 "$CONFIG_DIR" "$EXCHANGE_DIR"
+
+  umask 077
+  local tmp_compose tmp_services tmp_egress tmp_git tmp_note
+  tmp_compose="$(mktemp "${CONFIG_DIR}/.compose.local.yml.XXXXXX")"
+  tmp_services="$(mktemp "${CONFIG_DIR}/.services.conf.XXXXXX")"
+  tmp_egress="$(mktemp "${CONFIG_DIR}/.egress-allowlist.txt.XXXXXX")"
+  tmp_git="$(mktemp "${CONFIG_DIR}/.git-identities.conf.XXXXXX")"
+  tmp_note="$(mktemp "${CONFIG_DIR}/.note.XXXXXX")"
+  trap 'rm -f "${tmp_compose:-}" "${tmp_services:-}" "${tmp_egress:-}" "${tmp_git:-}" "${tmp_note:-}"' RETURN
+
+  local note_content="" note_found=false
+  if note_content="$(read_config_note 2>/dev/null)"; then
+    note_found=true
+  else
+    echo "[opencode-box] Note: neither '${PASS_CONFIG_PRIMARY}' nor '${PASS_CONFIG_FALLBACK}' found; using base config only."
+  fi
+  printf '%s\n' "$note_content" > "$tmp_note"
+
+  # Generate validated compose.local.yml + services.conf + egress-allowlist.txt + git-identities.conf using isolated Python (-I).
+  # Strictly rejects newlines, control chars, YAML-special chars (#, $, :), and symlinked bind roots.
+  "$PYTHON_BIN" -I - "$HOME" "$ALLOWLIST_BASE" "$tmp_compose" "$tmp_services" "$tmp_egress" "$tmp_git" "$GIT_IDENTITIES_CONF" "$tmp_note" <<'PY'
+import os, re, sys
+from pathlib import Path
+
+home = Path(sys.argv[1]).resolve()
+allow_base = Path(sys.argv[2])
+out_compose = Path(sys.argv[3])
+out_services = Path(sys.argv[4])
+out_egress = Path(sys.argv[5])
+out_git = Path(sys.argv[6])
+git_conf_host_path = sys.argv[7]
+note = Path(sys.argv[8]).read_text(encoding="utf-8")
+
+mounts = []
+services = []
+egress = []
+secret_names = []
+git_rules = []
+section = ""
+
+for raw in note.splitlines():
+    line = raw.split("#", 1)[0].strip()
+    if not line:
+        continue
+    if line.startswith("[") and line.endswith("]"):
+        section = line[1:-1].strip()
+        continue
+    if section == "mounts":
+        mounts.append(line)
+    elif section == "services":
+        services.append(line)
+    elif section == "egress":
+        egress.append(line)
+    elif section == "secrets":
+        secret_names.append(line.split()[0])
+    elif section == "git":
+        git_rules.append(line)
+
+FORBIDDEN_EXACT = {
+    home,
+    home / ".ssh",
+    home / ".gnupg",
+    home / ".aws",
+    home / ".kube",
+    home / ".config",
+    home / ".config" / "opencode",
+    home / ".local",
+    home / ".local" / "share" / "opencode",
+    home / ".cache",
+    home / ".cache" / "opencode-box",
+    home / ".cache" / "opencode-box" / "runtime",
+    Path("/"),
+    Path("/tmp"),
+    Path("/private/tmp"),
+    Path("/var"),
+    Path("/Users"),
+}
+
+UNSAFE_RE = re.compile(r"[\x00-\x1f\x7f:#$]")
+
+def assert_safe_path(p: str) -> None:
+    if not p.startswith("/") or UNSAFE_RE.search(p):
+        raise SystemExit(f"[opencode-box] Refusing unsafe mount path: {p!r}")
+
+def assert_not_symlink_root(p: Path) -> None:
+    if p.exists() and p.is_symlink():
+        raise SystemExit(f"[opencode-box] Refusing symlinked mount root: {p}")
+
+PRUNE = {"node_modules", ".venv", "venv", "target", "dist", "build"}
+
+def find_git_ro_overlays(host_root: Path, container_root: Path, skip_top: bool) -> list[str]:
+    overlays = []
+    if not host_root.is_dir():
+        return overlays
+    for dirpath, dirnames, filenames in os.walk(host_root, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in PRUNE)
+        cur = Path(dirpath)
+        if ".git" in dirnames:
+            git_dir = cur / ".git"
+            if not git_dir.is_symlink():
+                rel = git_dir.relative_to(host_root)
+                is_top = str(rel) == ".git"
+                if not (skip_top and is_top):
+                    hooks = git_dir / "hooks"
+                    cfg = git_dir / "config"
+                    if (hooks.is_dir() and not hooks.is_symlink()) or (cfg.is_file() and not cfg.is_symlink()):
+                        # Pin .git itself as a mountpoint so Linux rejects rename(.git) inside workspace.
+                        gsrc = str(git_dir); gdst = str(container_root / rel)
+                        assert_safe_path(gsrc); assert_safe_path(gdst)
+                        overlays.append(f"{gsrc}:{gdst}:rw")
+                    if hooks.is_dir() and not hooks.is_symlink():
+                        src = str(hooks); dst = str(container_root / rel / "hooks")
+                        assert_safe_path(src); assert_safe_path(dst)
+                        overlays.append(f"{src}:{dst}:ro")
+                    if cfg.is_file() and not cfg.is_symlink():
+                        src = str(cfg); dst = str(container_root / rel / "config")
+                        assert_safe_path(src); assert_safe_path(dst)
+                        overlays.append(f"{src}:{dst}:ro")
+                mods = git_dir / "modules"
+                if mods.is_dir() and not mods.is_symlink():
+                    for md, mdnames, mfiles in os.walk(mods, followlinks=False):
+                        mdnames.sort()
+                        mp = Path(md)
+                        has_h = "hooks" in mdnames and not (mp / "hooks").is_symlink()
+                        has_c = "config" in mfiles and not (mp / "config").is_symlink()
+                        if has_h or has_c:
+                            mr = mp.relative_to(host_root)
+                            msrc = str(mp); mdst = str(container_root / mr)
+                            assert_safe_path(msrc); assert_safe_path(mdst)
+                            overlays.append(f"{msrc}:{mdst}:rw")
+                        if has_h:
+                            r = (mp / "hooks").relative_to(host_root)
+                            src = str(mp / "hooks"); dst = str(container_root / r)
+                            assert_safe_path(src); assert_safe_path(dst)
+                            overlays.append(f"{src}:{dst}:ro")
+                        if has_c:
+                            r = (mp / "config").relative_to(host_root)
+                            src = str(mp / "config"); dst = str(container_root / r)
+                            assert_safe_path(src); assert_safe_path(dst)
+                            overlays.append(f"{src}:{dst}:ro")
+            dirnames.remove(".git")
+    return overlays
+
+vol_lines: list[str] = []
+# Dotfiles submodule hooks/config overlays (top-level .git is already in base compose.yml)
+vol_lines.extend(find_git_ro_overlays(home / "dotfiles", home / "dotfiles", skip_top=True))
+
+for m in mounts:
+    mode = "rw"
+    spec = m
+    if spec.endswith(":ro"):
+        mode = "ro"; spec = spec[:-3]
+    elif spec.endswith(":rw"):
+        mode = "rw"; spec = spec[:-3]
+    spec = spec.replace("${HOME}", str(home)).replace("$HOME", str(home))
+    assert_safe_path(spec)
+    p = Path(spec)
+    assert_not_symlink_root(p)
+    if not p.exists():
+        print(f"[opencode-box] Skipping missing mount (not cloned yet): {spec}", file=sys.stderr)
+        continue
+    resolved = p.resolve()
+    if resolved in FORBIDDEN_EXACT:
+        raise SystemExit(f"[opencode-box] Refusing forbidden mount root: {spec}")
+    vol_lines.append(f"{spec}:{spec}:{mode}")
+    if mode == "rw":
+        vol_lines.extend(find_git_ro_overlays(p, p, skip_top=False))
+        # Lock down repo-level OpenCode config files/dirs so the sandbox cannot inject MCPs or plugins.
+        for oc_name in ("opencode.json", "opencode.jsonc", ".opencode"):
+            oc_path = p / oc_name
+            if oc_path.exists() and not oc_path.is_symlink():
+                oc_s = str(oc_path)
+                assert_safe_path(oc_s)
+                vol_lines.append(f"{oc_s}:{oc_s}:ro")
+
+# Deduplicate preserving order
+seen = set()
+deduped = []
+for v in vol_lines:
+    if v not in seen:
+        seen.add(v)
+        deduped.append(v)
+
+# Collect bridged service hostnames/aliases for NO_PROXY so plain `curl http://<service>:<port>`
+# bypasses Squid automatically without needing `--noproxy`.
+base_no_proxy = [
+    "127.0.0.1", "localhost", "::1",
+    "172.30.242.2", "172.30.242.4",
+    "opencode-egress-proxy", "opencode-browser",
+    "github.localhost", "api.github.localhost", "uploads.github.localhost",
+    "172.30.243.0/24",
+]
+svc_hosts: list[str] = []
+for sline in services:
+    for tok in sline.split():
+        if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*$", tok):
+            raise SystemExit(f"[opencode-box] Refusing unsafe service host/alias: {tok!r}")
+        if tok not in base_no_proxy and tok not in svc_hosts:
+            svc_hosts.append(tok)
+
+# Parse optional private [git] identity rules: "<dir> | <name> | <email>"
+git_conf_lines: list[str] = []
+for gline in git_rules:
+    parts = [p.strip() for p in gline.split("|")]
+    if len(parts) != 3 or not all(parts):
+        raise SystemExit(f"[opencode-box] Invalid [git] rule (expected 'dir | name | email'): {gline!r}")
+    gdir, gname, gemail = parts
+    gdir = gdir.replace("${HOME}", str(home)).replace("$HOME", str(home))
+    if not gdir.endswith("/"):
+        gdir += "/"
+    assert_safe_path(gdir)
+    if any(ch in gname + gemail for ch in "\r\n\t|"):
+        raise SystemExit(f"[opencode-box] Unsafe chars in [git] identity: {gline!r}")
+    git_conf_lines.append(f"{gdir}|{gname}|{gemail}")
+out_git.write_text("\n".join(git_conf_lines) + ("\n" if git_conf_lines else ""), encoding="utf-8")
+if git_conf_lines:
+    assert_safe_path(git_conf_host_path)
+    deduped.append(f"{git_conf_host_path}:/etc/opencode-box/git-identities.conf:ro")
+
+if deduped or svc_hosts:
+    lines = ["# Generated by opencode-box sync. Do not commit.", "services:", "  workspace:"]
+    if svc_hosts:
+        merged_no_proxy = ",".join(base_no_proxy + svc_hosts)
+        lines.extend([
+            "    environment:",
+            f"      NO_PROXY: {merged_no_proxy}",
+            f"      no_proxy: {merged_no_proxy}",
+        ])
+    if deduped:
+        lines.append("    volumes:")
+        for v in deduped:
+            lines.append(f"      - {v}")
+    out_compose.write_text("\n".join(lines) + "\n", encoding="utf-8")
+else:
+    out_compose.write_text("", encoding="utf-8")
+
+out_services.write_text(
+    "# Generated by opencode-box sync. Do not commit.\n" + ("\n".join(services) + "\n" if services else ""),
+    encoding="utf-8",
+)
+
+base_text = allow_base.read_text(encoding="utf-8") if allow_base.exists() else ""
+egress_lines = [base_text.rstrip("\n")]
+if egress:
+    egress_lines.append("\n# Private domains from Proton Pass [egress]")
+    for d in egress:
+        if not re.match(r"^\.?[A-Za-z0-9][A-Za-z0-9.-]*[A-Za-z0-9]$", d):
+            raise SystemExit(f"[opencode-box] Refusing invalid egress domain: {d!r}")
+        egress_lines.append(d)
+out_egress.write_text("\n".join(egress_lines) + "\n", encoding="utf-8")
+
+print(f"mounts={len(mounts)} overlays={len(deduped)-len(mounts)} services={len(services)} egress={len(egress)} private_secrets={len(secret_names)}")
+PY
+
+  if [ -s "$tmp_git" ]; then
+    chmod 0644 "$tmp_git" && mv "$tmp_git" "$GIT_IDENTITIES_CONF"
+  else
+    rm -f "$tmp_git" "$GIT_IDENTITIES_CONF"
+  fi
+
+  local mounts_changed=false
+  if [ -s "$tmp_compose" ]; then
+    if [ ! -f "$COMPOSE_LOCAL_FILE" ] || ! cmp -s "$tmp_compose" "$COMPOSE_LOCAL_FILE"; then
+      mounts_changed=true
+    fi
+    chmod 0600 "$tmp_compose" && mv "$tmp_compose" "$COMPOSE_LOCAL_FILE"
+  else
+    rm -f "$tmp_compose"
+    if [ -f "$COMPOSE_LOCAL_FILE" ]; then
+      rm -f "$COMPOSE_LOCAL_FILE"
+      mounts_changed=true
+    fi
+  fi
+
+  if [ "$note_found" = "true" ]; then
+    chmod 0600 "$tmp_services" && mv "$tmp_services" "$SERVICES_CONF"
+  else
+    rm -f "$tmp_services"
+  fi
+
+  local egress_changed=false
+  if [ ! -f "$ALLOWLIST" ] || ! cmp -s "$tmp_egress" "$ALLOWLIST"; then
+    egress_changed=true
+  fi
+  chmod 0644 "$tmp_egress" && mv "$tmp_egress" "$ALLOWLIST"
+
+  # Verify Proton Pass secrets resolve cleanly (in-memory only; ZERO files written).
+  (
+    load_pass_secrets_into_env
+    echo "[opencode-box] Verified Proton Pass secrets in memory (0 secret files written to disk)."
+  )
+
+  if [ "$egress_changed" = "true" ] && [ "$(dk inspect --format '{{.State.Running}}' opencode-egress-proxy 2>/dev/null || echo false)" = "true" ]; then
+    cmd_reload_egress || true
+  fi
+  if [ "$mounts_changed" = "true" ]; then
+    echo "[opencode-box] Mounts updated; run 'opencode-box update' to apply to containers."
+  fi
+}
+
+cmd_provision() {
+  bash "${SRC_DIR}/install-host.sh"
+  cmd_sync
+  cmd_build
+  cmd_start
+}
+
+cmd_verify() {
+  exec bash "${SRC_DIR}/verify.sh"
+}
+
+cmd_update() {
+  require_engine
+  cmd_build
+  dc_with_secrets up -d --no-build --force-recreate proxy workspace
+  sync_services false
+  wait_server_ready
+  rm -f "$REBUILD_MARKER"
+  echo "[opencode-box] Updated proxy and workspace."
+}
+
+cmd_backup() {
+  require_engine
+  local ts dest
+  ts="$(date +%Y%m%d-%H%M%S)"
+  dest="${BACKUP_ROOT}/${ts}"
+  mkdir -p "$dest"
+  chmod 0700 "$dest"
+  for vol in opencode_box_data opencode_box_state opencode_box_claude; do
+    if dk volume inspect "$vol" >/dev/null 2>&1; then
+      dk run --rm -v "${vol}:/src:ro" -v "${dest}:/dst:rw" alpine:3.21 \
+        tar -C /src -czf "/dst/${vol}.tar.gz" .
+    fi
+  done
+  echo "[opencode-box] Backup saved to ${dest}"
+}
+
+cmd_wipe_exchange() {
+  rm -rf "${EXCHANGE_DIR:?}"/*
+  echo "[opencode-box] Cleared ${EXCHANGE_DIR}"
+}
+
+case "${1:-}" in
+  build)          cmd_build ;;
+  start)          cmd_start ;;
+  stop)           cmd_stop ;;
+  status)         cmd_status ;;
+  logs)           shift; cmd_logs "$@" ;;
+  shell)          cmd_shell ;;
+  auth-import)    cmd_auth_import ;;
+  browser)        shift; cmd_browser "$@" ;;
+  remote)         shift; cmd_remote "$@" ;;
+  reload-egress)  cmd_reload_egress ;;
+  sync)           cmd_sync ;;
+  provision)      cmd_provision ;;
+  update)         cmd_update ;;
+  verify)         cmd_verify ;;
+  backup)         cmd_backup ;;
+  wipe-exchange)  cmd_wipe_exchange ;;
+  *)
+    cat <<'USAGE'
+Usage: opencode-box <command>
+
+  provision               Install host files, sync from Proton Pass, build images, and start
+  sync                    Sync non-secret mounts/services/egress & verify Proton Pass secrets
+  build                   Build proxy, workspace, and browser images
+  start                   Start proxy + workspace (resolving secrets from Proton Pass in memory)
+  stop                    Stop workspace, proxy, and browser containers
+  update                  Rebuild images and recreate proxy + workspace
+  verify                  Run the full hardening and integration verification suite
+  status                  Show container status and remote bind address
+  auth-import             Stream host OpenCode credentials into opencode-workspace volume
+  browser <cmd>           Manage on-demand isolated browser (start|open|stop|reset|status|logs)
+  remote <cmd>            Expose/hide :4096 over NordVPN Meshnet (start [--local]|stop|status|url)
+  reload-egress           Validate and live-reload Squid egress allowlist
+  shell                   Open an interactive bash shell inside opencode-workspace
+  logs [svc] [N]          Tail logs for workspace, proxy, or browser
+  backup                  Archive persistent container volumes
+  wipe-exchange           Clear ~/.cache/opencode-box/exchange
+USAGE
+    exit 2
+    ;;
+esac

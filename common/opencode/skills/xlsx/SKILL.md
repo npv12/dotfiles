@@ -1,6 +1,6 @@
 ---
 name: xlsx
-description: Use when a spreadsheet file is the input or the deliverable, or the user names one (.xlsx, .xlsm, .xltx, .csv, .tsv).
+description: Spreadsheet (.xlsx/.xlsm/.csv) files only.
 license: Complete terms in LICENSE.txt
 ---
 

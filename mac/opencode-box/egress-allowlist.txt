@@ -1,0 +1,71 @@
+# Exact hostnames allowed over HTTPS (CONNECT port 443) via opencode-egress-proxy.
+# Leading dot matches subdomains; bare hostname matches only that exact host.
+# After editing this file, apply changes with: opencode-box reload-egress
+
+# Provider: OpenCode Go + OpenCode schema/CDN (leading dot matches apex + subdomains)
+.opencode.ai
+
+# Provider: OpenAI / Codex
+api.openai.com
+auth.openai.com
+chatgpt.com
+
+# Provider: Claude Code / Anthropic
+api.anthropic.com
+claude.ai
+platform.claude.com
+console.anthropic.com
+
+# Provider: Fireworks & OpenRouter
+api.fireworks.ai
+openrouter.ai
+
+# Quota / model pricing metadata
+models.dev
+
+# Approved remote MCP servers
+mcp.exa.ai
+mcp.linear.app
+api.linear.app
+linear.app
+mcp.atlassian.com
+auth.atlassian.com
+api.atlassian.com
+mcp.figma.com
+api.figma.com
+www.figma.com
+superwall-mcp.superwall.com
+api.superwall.com
+superwall.com
+mcp.brevo.com
+api.brevo.com
+
+# GitHub HTTPS (gh CLI PRs/issues and git fetch via HTTPS + brokered GH_TOKEN)
+github.com
+api.github.com
+objects.githubusercontent.com
+
+# Microsoft SSO / Entra ID login (for dev/staging app logins in opencode-browser)
+.microsoftonline.com
+.msauth.net
+.msftauth.net
+.msauthimages.net
+.msftauthimages.net
+.microsoft.com
+.live.com
+
+# Slack (web app, real-time messaging, assets & files)
+.slack.com
+.slack-edge.com
+.slack-msgs.com
+.slack-files.com
+.slack-imgs.com
+
+# Google reCAPTCHA assets (for manual logins in opencode-browser)
+www.google.com
+www.gstatic.com
+
+# Optional package registries (uncomment and run `opencode-box reload-egress` if needed):
+# registry.npmjs.org
+# pypi.org
+# files.pythonhosted.org

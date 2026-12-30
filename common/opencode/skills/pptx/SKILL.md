@@ -1,6 +1,6 @@
 ---
 name: pptx
-description: Use when a task involves a .pptx or .potx file, or a PowerPoint or slide deck deliverable.
+description: PowerPoint (.pptx/.potx) files only.
 license: Complete terms in LICENSE.txt
 ---
 

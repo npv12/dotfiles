@@ -20,7 +20,9 @@
   "experimental": {
     "image_generate": false,
     "video_generate": false,
-    "machines": true,
+    "machines": false,
+    "full_codemode": true,
+    "codemode_agents": false,
   },
   "policies": [
       { "action": "provider.use", "resource": "opencode", "effect": "deny" },
@@ -41,6 +43,20 @@
     { "action": "skill", "resource": "morning", "effect": "deny" },
     { "action": "skill", "resource": "skill-creator", "effect": "deny" },
     // claude-skills:end
+    // Keep heavy code-review skill scoped to the reviewer subagent (allowed in agents.reviewer).
+    { "action": "skill", "resource": "code-review", "effect": "deny" },
+    // Jira, Linear & Exa MCP skills: server-provided descriptions inflate Turn-1 context
+    { "action": "skill", "resource": "jira:*", "effect": "deny" },
+    { "action": "skill", "resource": "linear:*", "effect": "deny" },
+    { "action": "skill", "resource": "exa:*", "effect": "deny" },
+    // Trim rarely-used built-in and office skills from Turn-1 context
+    { "action": "skill", "resource": "opencode", "effect": "deny" },
+    { "action": "skill", "resource": "report", "effect": "deny" },
+    { "action": "skill", "resource": "find-skills", "effect": "deny" },
+    { "action": "skill", "resource": "docx", "effect": "deny" },
+    { "action": "skill", "resource": "xlsx", "effect": "deny" },
+    { "action": "skill", "resource": "pptx", "effect": "deny" },
+    { "action": "skill", "resource": "pdf", "effect": "deny" },
     // OpenCode allows everything by default, so these two catch-alls are the only asks: whatever the
     // rules below do not allow or deny goes to the permission-reviewer plugin, which allows it or asks.
     { "action": "external_directory", "resource": "*", "effect": "ask" },
@@ -179,10 +195,7 @@
       "linear": {
         "type": "remote",
         "url": "https://mcp.linear.app/mcp",
-      },
-      "kitsune": {
-        "type": "local",
-        "command": ["{env:HOME}/projects/kitsune/.venv/bin/kitsune"],
+        "codemode": true,
       },
     },
   },

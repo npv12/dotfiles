@@ -1,6 +1,6 @@
 ---
 name: docx
-description: Use when a task involves a Word document or .docx/.dotx file, or a deliverable that must be .docx. Not for PDFs, spreadsheets, or Google Docs.
+description: Word (.docx/.dotx) files only.
 license: Complete terms in LICENSE.txt
 ---
 
